@@ -74,16 +74,5 @@ export async function openSession(
         socket.on("data", onData);
 
         onData(Buffer.alloc(0));
-
-        // TODO 4 : dans onData
-        //   - lire les messages complets comme dans downloadPiece, applyMessage sur chacun
-        //   - retenir si on a vu un message "bitfield" ou "have"
-        //   - après la boucle : si oui → cleanup() puis resolve(session)
-        //     (NE PAS fermer le socket : downloadPiece va s'en servir)
-
-        // TODO 5 : les messages d'erreur exacts (les tests les vérifient)
-        //   timeout → `${where} no bitfield received`
-        //   error   → `${where} ${err.message}`
-        //   close   → `${where} connection closed before bitfield`
     });
 }

@@ -3,7 +3,7 @@ export type RangeResult =
     | { kind: "partial"; start: number; end: number }
     | { kind: "unsatisfiable" };
 
-// "bytes=" puis deux nombres optionnels séparés par un tiret : "0-499", "500-", "-300"
+// "bytes=" then two optional numbers: "0-499", "500-" or "-300"
 const RANGE_PATTERN: RegExp = /^bytes=(\d*)-(\d*)$/;
 
 export function parseRange(header: string | null, size: number): RangeResult {
