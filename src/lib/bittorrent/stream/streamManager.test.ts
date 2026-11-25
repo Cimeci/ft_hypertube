@@ -1,0 +1,183 @@
+// Lancer : npm run test:bt
+// Ce fichier seul : node --test src/lib/bittorrent/stream/streamManager.test.ts
+//
+// Le gestionnaire lance UN téléchargement par film, même si plusieurs requêtes le demandent,
+// et branche onPiece sur le suivi des pièces. Les peers viennent de faux peers locaux
+// (findPeers est remplacé dans les tests, pour ne jamais contacter de vrai tracker).
+import { afterEach, beforeEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Torrent } from "../torrent/types.ts";
+import type { Peer } from "../tracker/types.ts";
+import { startFakePeer, type FakePeer } from "../testing/fakePeer.ts";
+import { getStream, startStream, type StartStreamOptions } from "./streamManager.ts";
+
+const sha1 = (data: Buffer): Buffer => createHash("sha1").update(data).digest();
+
+// Un torrent de 2 fichiers, pièces de 16 :
+//   intro.txt (20 octets) : pièces 0 et 1
+//   movie.mp4 (40 octets) : pièces 1, 2 et 3
+const DATA: Buffer = Buffer.from("I".repeat(20) + "0123456789".repeat(4));
+const PIECE_LENGTH = 16;
+const PIECE_COUNT = Math.ceil(DATA.length / PIECE_LENGTH);
+const TORRENT: Torrent = {
+  trackers: [],
+  name: "film",
+  pieceLength: PIECE_LENGTH,
+  pieces: Array.from({ length: PIECE_COUNT }, (_, i) => sha1(DATA.subarray(i * PIECE_LENGTH, (i + 1) * PIECE_LENGTH))),
+  files: [
+    { path: "film/intro.txt", length: 20, offset: 0 },
+    { path: "film/movie.mp4", length: 40, offset: 20 },
+  ],
+  totalLength: DATA.length,
+  infoHash: sha1(Buffer.from("film")),
+};
+const ALL: number[] = Array.from({ length: PIECE_COUNT }, (_, i) => i);
+const MOVIE = 1;
+
+const LIMIT = { timeout: 5000 };
+
+let dir: string;
+let fakes: FakePeer[] = [];
+// Chaque test a son propre identifiant : le gestionnaire garde ses films en mémoire entre les tests
+let testNumber: number = 0;
+let id: string;
+
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), "bt-manager-"));
+  testNumber++;
+  id = `film-${testNumber}`;
+});
+
+afterEach(async () => {
+  await Promise.all(fakes.map((fake) => fake.stop()));
+  fakes = [];
+  await rm(dir, { recursive: true, force: true });
+});
+
+const fake = async (has: number[] = ALL): Promise<FakePeer> => {
+  const started = await startFakePeer({ torrent: TORRENT, data: DATA, has });
+  fakes.push(started);
+  return started;
+};
+
+const options = (peers: Peer[], overrides: Partial<StartStreamOptions> = {}): StartStreamOptions => ({
+  id,
+  torrent: TORRENT,
+  fileIndex: MOVIE,
+  dir,
+  peerId: Buffer.from("-HT0001-123456789012"),
+  findPeers: async () => peers,
+  ...overrides,
+});
+
+// =================================================================================
+
+describe("streamManager / lancer un film", () => {
+  it("renvoie tout de suite le film, avec son torrent, son fichier et son suivi", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    assert.equal(stream.torrent, TORRENT);
+    assert.equal(stream.fileIndex, MOVIE);
+    assert.equal(stream.dir, dir);
+    assert.equal(typeof stream.tracker.waitFor, "function");
+    await stream.download;
+  });
+
+  it("les pièces du fichier arrivent dans le suivi", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    await stream.tracker.waitFor(1);
+    await stream.tracker.waitFor(2);
+    await stream.tracker.waitFor(3);
+    await stream.download;
+  });
+
+  it("une pièce signalée au suivi est déjà sur le disque", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    await stream.tracker.waitFor(3);
+    const movie = await readFile(join(dir, "film/movie.mp4"));
+    assert.deepEqual(movie.subarray(28, 40), DATA.subarray(48, 60));
+  });
+
+  it("ne télécharge que les pièces du fichier choisi (pas la pièce 0, qui est dans intro.txt seulement)", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    await stream.download;
+    assert.deepEqual(good.requestedPieces, [1, 2, 3]);
+    assert.equal(stream.tracker.has(0), false);
+  });
+
+  it("download se termine quand toutes les pièces du fichier sont là", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    await stream.download;
+    assert.ok([1, 2, 3].every((index) => stream.tracker.has(index)));
+  });
+});
+
+describe("streamManager / un seul téléchargement par film", () => {
+  it("deux appels avec le même id : le même film, un seul téléchargement", LIMIT, async () => {
+    const good = await fake();
+    let searches: number = 0;
+    const findPeers = async (): Promise<Peer[]> => {
+      searches++;
+      return [good.peer];
+    };
+    const first = startStream(options([], { findPeers }));
+    const second = startStream(options([], { findPeers }));
+    assert.equal(second, first);
+    await first.download;
+    assert.equal(searches, 1);
+    assert.equal(good.connections, 1);
+  });
+
+  it("getStream retrouve un film lancé, et rien pour un id inconnu", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    assert.equal(getStream(id), stream);
+    assert.equal(getStream("jamais-lance"), undefined);
+    await stream.download;
+  });
+
+  it("deux films différents : deux téléchargements séparés", LIMIT, async () => {
+    const good = await fake();
+    const first = startStream(options([good.peer]));
+    const otherDir = await mkdtemp(join(tmpdir(), "bt-manager-"));
+    const second = startStream(options([good.peer], { id: `${id}-bis`, dir: otherDir }));
+    assert.notEqual(second, first);
+    await Promise.all([first.download, second.download]);
+    await rm(otherDir, { recursive: true, force: true });
+  });
+});
+
+describe("streamManager / les échecs", () => {
+  it("aucun peer : download rejette, sans faire planter le processus", LIMIT, async () => {
+    const stream = startStream(options([]));
+    await assert.rejects(stream.download, /download incomplete/);
+  });
+
+  it("findPeers échoue (aucun tracker ne répond) : download rejette", LIMIT, async () => {
+    const stream = startStream(options([], { findPeers: async () => { throw new Error("tracker: no tracker answered (2 tried)"); } }));
+    await assert.rejects(stream.download, /no tracker answered/);
+  });
+
+  it("un échec non attendu par personne ne déclenche pas d'unhandledRejection", LIMIT, async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown): void => { unhandled.push(reason); };
+    process.on("unhandledRejection", onUnhandled);
+    startStream(options([]));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    process.off("unhandledRejection", onUnhandled);
+    assert.deepEqual(unhandled, []);
+  });
+
+  it("numéro de fichier invalide : lance une erreur et n'enregistre rien", LIMIT, () => {
+    assert.throws(() => startStream(options([], { fileIndex: 9 })), /file 9 does not exist/);
+    assert.equal(getStream(id), undefined);
+  });
+});
