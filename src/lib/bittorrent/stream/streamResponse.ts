@@ -1,0 +1,77 @@
+import type { Stream } from "./streamManager.ts";
+import type { TorrentFile } from "../torrent/types.ts";
+import { extname } from "node:path";
+import { parseRange, type RangeResult } from "./range.ts";
+import { readFileRange } from "./readFileRange.ts";
+
+const ACCEPT_RANGES = "Accept-Ranges";
+const CONTENT_RANGE = "Content-Range";
+const CONTENT_LENGTH = "Content-Length";
+const CONTENT_TYPE = "Content-Type";
+
+const CONTENT_TYPES: Record<string, string> = {
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+    ".ogv": "video/ogg",
+    ".mkv": "video/x-matroska",
+};
+
+const DEFAULT_CONTENT_TYPE = "application/octet-stream";
+
+export function contentTypeFor(path: string): string {
+    const extension: string = extname(path).toLowerCase();
+    const result: string = CONTENT_TYPES[extension] ?? DEFAULT_CONTENT_TYPE;
+    return result;
+}
+
+export function createStreamResponse(stream: Stream, rangeHeader: string | null, signal?: AbortSignal): Response {
+    const file: TorrentFile = stream.torrent.files[stream.fileIndex];
+    const size: number = file.length;
+    const range: RangeResult = parseRange(rangeHeader, size);
+
+    function getFlux(start: number, end: number): ReadableStream<Uint8Array> {
+        const chunks = readFileRange(stream.dir, stream.torrent, stream.fileIndex, start, end, stream.tracker, signal);
+
+        const flux: ReadableStream<Uint8Array> = new ReadableStream({
+            async pull(controller) {
+                const nextPiece = await chunks.next();
+                if (nextPiece.done)
+                    controller.close();
+                else
+                    controller.enqueue(nextPiece.value);
+            },
+            async cancel() {
+                await chunks.return(undefined);
+            },
+        });
+        return flux;
+    }
+
+    if (range.kind === "unsatisfiable") {
+        return new Response(null, {
+            status: 416,
+            headers: { [CONTENT_RANGE]: `bytes */${size}` },
+        });
+    }
+
+    if (range.kind === "partial") {
+        return new Response(getFlux(range.start, range.end), {
+            status: 206,
+            headers :{
+                [ACCEPT_RANGES]: `bytes`,
+                [CONTENT_TYPE]: contentTypeFor(file.path),
+                [CONTENT_LENGTH]: `${range.end + 1 - range.start}`,
+                [CONTENT_RANGE]: `bytes ${range.start}-${range.end}/${size}`,
+            }
+        });
+    }
+
+    return new Response(getFlux(0, size - 1), {
+        status: 200,
+        headers :{
+            [ACCEPT_RANGES]: `bytes`,
+            [CONTENT_TYPE]: contentTypeFor(file.path),
+            [CONTENT_LENGTH]: `${size}`,
+        }
+    });
+}
