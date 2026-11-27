@@ -1,0 +1,47 @@
+import { randomBytes } from "node:crypto";
+import { parseTorrent } from "@/lib/bittorrent/torrent/parser.ts";
+import type { Torrent } from "@/lib/bittorrent/torrent/types.ts";
+import { getStream, startStream, type Stream } from "@/lib/bittorrent/stream/streamManager.ts";
+import { createStreamResponse } from "@/lib/bittorrent/stream/streamResponse.ts";
+
+const PEER_ID_PREFIX = "-HT0001-";
+const DOWNLOAD_DIR = "downloads";
+
+const peerId: Buffer = Buffer.from(PEER_ID_PREFIX + randomBytes(6).toString("hex"));
+
+const ID_PATTERN: RegExp = /^[\w.-]+$/;
+const VIDEO_FILE = 10; // temporairement pour le test
+const ARCHIVE_DOWNLOAD_URL = "https://archive.org/download/";
+const TORRENT_SUFFIX = "_archive.torrent";
+
+function torrentUrl(id: string): string {
+    return `${ARCHIVE_DOWNLOAD_URL}${id}/${id}${TORRENT_SUFFIX}`;
+}
+
+async function fetchTorrent(id: string): Promise<Torrent | undefined> {
+    const res: Response = await fetch(torrentUrl(id));
+    if (!res.ok)
+        return undefined;
+    const data: ArrayBuffer = await res.arrayBuffer();
+    const torrent: Torrent = parseTorrent(Buffer.from(data));
+    return torrent;
+}
+
+export async function GET(request: Request, context: RouteContext<"/api/stream/[id]">): Promise<Response> {
+    const { id }: {id : string} = await context.params;
+
+    const match: boolean | null | undefined = ID_PATTERN.test(id);
+    if (!match)
+        return new Response(null, { status: 400 });
+
+    let stream: Stream | undefined = getStream(id);
+
+    if (!stream) {
+        const torrent = await fetchTorrent(id);
+        if (!torrent)
+            return new Response(null, { status: 404 });
+        stream = startStream({id, torrent, fileIndex: VIDEO_FILE, dir: DOWNLOAD_DIR, peerId});
+    }
+
+    return createStreamResponse(stream, request.headers.get("range"), request.signal);
+}
