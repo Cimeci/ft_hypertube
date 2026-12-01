@@ -157,17 +157,7 @@ export const Auth = betterAuth({
   emailAndPassword: {
     enabled: true
   },
-  socialProviders: Object.fromEntries(
-      Object.entries(Providers)
-          .filter(([, provider]) => provider.config === undefined)
-          .map(([id, provider]) => [
-            id,
-            {
-              clientId: provider.clientId,
-              clientSecret: provider.clientSecret,
-            },
-          ])
-  ),
+  socialProviders: socialProviders,
   plugins: [
     genericOAuth({
       config: genericOAuthConfig

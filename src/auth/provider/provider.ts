@@ -2,6 +2,7 @@ import {isUsernameExist} from "@/database/user";
 import {GenericOAuthConfig, GenericOAuthUserInfo} from "better-auth/plugins";
 import {OAuth2Tokens, OAuthMappedUser} from "better-auth";
 import {ColorToCSS} from "@/components/ui/utils";
+import {SocialProviderList} from "@better-auth/core/social-providers";
 
 export interface Provider {
     mapToUser: (profile: GenericOAuthUserInfo) => Promise<OAuthMappedUser>;
@@ -10,6 +11,7 @@ export interface Provider {
 
 interface ProviderConfig {
     providerId?: string;
+    socialId?: SocialProviderList[number];
     name: string;
 
     primaryColor: string;
@@ -26,6 +28,7 @@ interface ProviderConfig {
 
 export abstract class BaseProvider implements Provider {
     protected readonly providerId?: string;
+    protected readonly socialId?: SocialProviderList[number];
     protected readonly name: string;
 
     protected readonly primaryColor: string;
@@ -40,7 +43,9 @@ export abstract class BaseProvider implements Provider {
     protected readonly scopes?: string[];
 
     constructor(config: ProviderConfig) {
+        if (config.providerId && config.socialId) throw new Error("providerId and socialId cannot be used together");
         this.providerId = config.providerId;
+        this.socialId = config.socialId;
         this.name = config.name;
         this.primaryColor = config.primaryColor;
         this.useDarkText = config.useDarkText ?? false;
@@ -106,8 +111,20 @@ export abstract class BaseProvider implements Provider {
         }
     }
 
+    public generateSocialConfig() {
+        if (!this.socialId) throw new Error("Social ID is required");
+        return {
+            [this.socialId]: {
+                clientId: this.clientId,
+                clientSecret: this.clientSecret,
+                mapProfileToUser: this.mapToUser.bind(this),
+                getUserInfo: this.getUserInfo?.bind(this),
+            }
+        }
+    }
+
     public get id(): string {
-        return this.providerId ?? "";
+        return this.providerId ?? this.socialId ?? "";
     }
 
     public get publicName(): string {
