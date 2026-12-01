@@ -170,14 +170,16 @@ export const Auth = betterAuth({
   ),
   plugins: [
     genericOAuth({
-      config: Object.entries(Providers)
-          .filter(([, provider]) => provider.config !== undefined)
-          .map(([id, provider]) => ({
-            providerId: id,
-            clientId: provider.clientId,
-            clientSecret: provider.clientSecret,
-            ...provider.config
-          }))
+      config: genericOAuthConfig
     })
-  ]
+  ],
+  user: {
+    additionalFields: {
+      username: { type: "string", unique: true },
+      biography: { type: "string", defaultValue: "" },
+      link: { type: "string", nullable: true },
+    }
+  }
 });
+
+export default Auth;

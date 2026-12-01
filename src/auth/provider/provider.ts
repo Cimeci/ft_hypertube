@@ -1,0 +1,124 @@
+import {isUsernameExist} from "@/database/user";
+import {GenericOAuthConfig, GenericOAuthUserInfo} from "better-auth/plugins";
+import {OAuth2Tokens, OAuthMappedUser} from "better-auth";
+import {ColorToCSS} from "@/components/ui/utils";
+
+export interface Provider {
+    mapToUser: (profile: GenericOAuthUserInfo) => Promise<OAuthMappedUser>;
+    getUserInfo?: (token: OAuth2Tokens) => Promise<GenericOAuthUserInfo>;
+}
+
+interface ProviderConfig {
+    providerId?: string;
+    name: string;
+
+    primaryColor: string;
+    useDarkText?: boolean;
+
+    clientId: string;
+    clientSecret: string;
+
+    authorizationUrl?: string;
+    tokenUrl?: string;
+    userInfoUrl?: string;
+    scopes?: string[];
+}
+
+export abstract class BaseProvider implements Provider {
+    protected readonly providerId?: string;
+    protected readonly name: string;
+
+    protected readonly primaryColor: string;
+    protected readonly useDarkText: boolean;
+
+    protected readonly clientId: string;
+    protected readonly clientSecret: string;
+
+    protected readonly authorizationUrl?: string;
+    protected readonly tokenUrl?: string;
+    protected readonly userInfoUrl?: string;
+    protected readonly scopes?: string[];
+
+    constructor(config: ProviderConfig) {
+        this.providerId = config.providerId;
+        this.name = config.name;
+        this.primaryColor = config.primaryColor;
+        this.useDarkText = config.useDarkText ?? false;
+        this.clientId = config.clientId;
+        this.clientSecret = config.clientSecret;
+        this.authorizationUrl = config.authorizationUrl;
+        this.tokenUrl = config.tokenUrl;
+        this.userInfoUrl = config.userInfoUrl;
+        this.scopes = config.scopes;
+    }
+
+    protected mailToUsername(email: string): string | undefined {
+        const username = email
+            .split("@")[0]
+            .split("+")[0]
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .slice(0, 64)
+            .replaceAll("-", "_")
+            .replace(/[^a-z0-9._]/g, '');
+
+        if (username.length === 0) {
+            return undefined;
+        }
+
+        return username;
+    }
+
+    protected async getAvailableUsername(username: string) {
+        let i = 0;
+
+        while (await isUsernameExist(username + (i === 0 ? "" : i))) {
+            i++;
+        }
+
+        return username + (i === 0 ? "" : i.toString());
+    }
+
+    public mapToUser(_profile: GenericOAuthUserInfo): Promise<OAuthMappedUser> {
+        throw new Error("Not implemented");
+    }
+
+    public getUserInfo?: (token: OAuth2Tokens) => Promise<GenericOAuthUserInfo>;
+
+    public isGeneric(): boolean {
+        return this.providerId !== undefined;
+    }
+
+    public generateOAuthConfig(): GenericOAuthConfig<string> {
+        if (!this.providerId) throw new Error("Provider ID is required");
+        return {
+            providerId: this.providerId,
+            name: this.name,
+            clientId: this.clientId,
+            clientSecret: this.clientSecret,
+            authorizationUrl: this.authorizationUrl,
+            tokenUrl: this.tokenUrl,
+            userInfoUrl: this.userInfoUrl,
+            scopes: this.scopes,
+            mapProfileToUser: this.mapToUser.bind(this),
+            getUserInfo: this.getUserInfo?.bind(this),
+        }
+    }
+
+    public get id(): string {
+        return this.providerId ?? "";
+    }
+
+    public get publicName(): string {
+        return this.name;
+    }
+
+    public get backgroundColor(): string {
+        return this.primaryColor;
+    }
+
+    public get textColor(): string {
+        return this.useDarkText ? ColorToCSS("textDark") : ColorToCSS("textLight");
+    }
+}
