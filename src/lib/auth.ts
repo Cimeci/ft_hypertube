@@ -2,6 +2,7 @@ import {betterAuth, OAuth2Tokens} from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import {genericOAuth, GenericOAuthConfig, GenericOAuthUserInfo} from "better-auth/plugins";
 import { prisma } from "./prisma";
+import {genericOAuthConfig, socialProviders} from "@/auth/provider";
 
 export interface Provider {
   name: string;
@@ -32,6 +33,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#FFF",
     clientId: process.env.LINKEDIN_CLIENT_ID as string,
     clientSecret: process.env.LINKEDIN_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    }
   },
   twitch: {
     name: "Twitch",
@@ -39,6 +46,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#FFF",
     clientId: process.env.TWITCH_CLIENT_ID as string,
     clientSecret: process.env.TWITCH_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    }
   },
   tiktok: {
     name: "TikTok",
@@ -46,6 +59,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#FFF",
     clientId: process.env.TIKTOK_CLIENT_ID as string,
     clientSecret: process.env.TIKTOK_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    },
   },
   slack: {
     name: "Slack",
@@ -53,6 +72,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#FFF",
     clientId: process.env.SLACK_CLIENT_ID as string,
     clientSecret: process.env.SLACK_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    },
   },
   linear: {
     name: "Linear",
@@ -60,6 +85,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#FFF",
     clientId: process.env.LINEAR_CLIENT_ID as string,
     clientSecret: process.env.LINEAR_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    },
   },
   figma: {
     name: "Figma",
@@ -67,6 +98,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#000",
     clientId: process.env.FIGMA_CLIENT_ID as string,
     clientSecret: process.env.FIGMA_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    },
   },
   notion: {
     name: "Notion",
@@ -74,6 +111,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#000",
     clientId: process.env.NOTION_CLIENT_ID as string,
     clientSecret: process.env.NOTION_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    },
   },
   wikipedia: {
     name: "Wikipedia",
@@ -87,6 +130,10 @@ export const Providers: Record<string, Provider> = {
       scopes: [],
       pkce: false,
       getUserInfo: WikipediaGetUserInfo,
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
     }
   },
   huggingface: {
@@ -95,6 +142,12 @@ export const Providers: Record<string, Provider> = {
     textColor: "#000",
     clientId: process.env.HUGGINGFACE_CLIENT_ID as string,
     clientSecret: process.env.HUGGINGFACE_CLIENT_SECRET as string,
+    config: {
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    },
   },
   openstreetmap: {
     name: "OpenStreetMap",
@@ -106,6 +159,10 @@ export const Providers: Record<string, Provider> = {
       authorizationUrl: "https://www.openstreetmap.org/oauth2/authorize",
       tokenUrl: "https://www.openstreetmap.org/oauth2/token",
       scopes: ["openid"],
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
     }
   },
   epic: {
@@ -118,6 +175,10 @@ export const Providers: Record<string, Provider> = {
       authorizationUrl: "https://www.epicgames.com/id/api/redirect",
       tokenUrl: "https://account-public-service-prod.ol.epicgames.com/account/api/oauth/token",
       scopes: ["basic_profile"],
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
     }
   },
   roblox: {
@@ -126,6 +187,15 @@ export const Providers: Record<string, Provider> = {
     textColor: "#FFF",
     clientId: process.env.ROBLOX_CLIENT_ID as string,
     clientSecret: process.env.ROBLOX_CLIENT_SECRET as string,
+    config: {
+      authorizationUrl: "https://www.openstreetmap.org/oauth2/authorize",
+      tokenUrl: "https://www.openstreetmap.org/oauth2/token",
+      scopes: ["openid"],
+      mapProfileToUser: (profile) => ({
+        username: emailToUsername(profile.email!),
+        biography: profile.description ?? "",
+      }),
+    }
   },
 }
 
