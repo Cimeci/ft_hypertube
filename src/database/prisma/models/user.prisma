@@ -1,0 +1,20 @@
+model User {
+  id              String    @id
+
+  email           String    @unique
+  emailVerified   Boolean   @default(false)
+
+  username        String    @db.Char(64)
+  name            String?   @db.Char(64)
+  biography       String?   @db.Char(512)
+  image           String?
+  link            String?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions        Session[]
+  accounts        Account[]
+
+  @@map("user")
+}
