@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { Auth } from "@/auth/betterAuth";
+import {getSession} from "@/lib/session";
 
 export async function proxy(request: NextRequest) {
-    const session = await Auth.api.getSession({
-        headers: await headers()
-    })
+    const session = getSession();
 
     if(!session) return NextResponse.redirect(new URL("/auth/login", request.url));
 

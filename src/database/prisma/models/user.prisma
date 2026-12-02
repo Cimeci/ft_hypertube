@@ -4,7 +4,7 @@ model User {
   email           String    @unique
   emailVerified   Boolean   @default(false)
 
-  username        String    @db.Char(64)
+  username        String    @db.Char(64) @unique
   name            String?   @db.Char(64)
   biography       String?   @db.Char(512)
   image           String?
