@@ -6,6 +6,7 @@ import {TwitchProvider} from "@/auth/provider/twitch";
 import {FigmaProvider} from "@/auth/provider/figma";
 import {NotionProvider} from "@/auth/provider/notion";
 import {WikipediaProvider} from "@/auth/provider/wikipedia";
+import {OpenStreetMapProvider} from "@/auth/provider/openstreetmap";
 import {HuggingFaceProvider} from "@/auth/provider/huggingface";
 
 export const providers: BaseProvider[] = [
@@ -16,6 +17,7 @@ export const providers: BaseProvider[] = [
     new NotionProvider(),
     new WikipediaProvider(),
     new HuggingFaceProvider(),
+    new OpenStreetMapProvider(),
 ]
 
 export const genericOAuthConfig: GenericOAuthConfig<string>[] = providers
