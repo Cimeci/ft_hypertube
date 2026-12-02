@@ -24,6 +24,7 @@ interface ProviderConfig {
     tokenUrl?: string;
     userInfoUrl?: string;
     scopes?: string[];
+    usePKCE?: boolean;
 }
 
 export abstract class BaseProvider implements Provider {
@@ -41,6 +42,7 @@ export abstract class BaseProvider implements Provider {
     protected readonly tokenUrl?: string;
     protected readonly userInfoUrl?: string;
     protected readonly scopes?: string[];
+    protected readonly usePKCE?: boolean;
 
     constructor(config: ProviderConfig) {
         if (config.providerId && config.socialId) throw new Error("providerId and socialId cannot be used together");
@@ -55,6 +57,7 @@ export abstract class BaseProvider implements Provider {
         this.tokenUrl = config.tokenUrl;
         this.userInfoUrl = config.userInfoUrl;
         this.scopes = config.scopes;
+        this.usePKCE = config.usePKCE ?? true;
     }
 
     protected mailToUsername(email: string): string | undefined {
@@ -108,6 +111,7 @@ export abstract class BaseProvider implements Provider {
             scopes: this.scopes,
             mapProfileToUser: this.mapToUser.bind(this),
             getUserInfo: this.getUserInfo?.bind(this),
+            pkce: this.usePKCE,
         }
     }
 
