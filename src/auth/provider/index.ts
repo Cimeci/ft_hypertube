@@ -8,6 +8,8 @@ import {NotionProvider} from "@/auth/provider/notion";
 import {WikipediaProvider} from "@/auth/provider/wikipedia";
 import {OpenStreetMapProvider} from "@/auth/provider/openstreetmap";
 import {HuggingFaceProvider} from "@/auth/provider/huggingface";
+import {EpicProvider} from "@/auth/provider/epic";
+import {RobloxProvider} from "@/auth/provider/roblox";
 
 export const providers: BaseProvider[] = [
     new FortyTwoProvider(),
@@ -18,6 +20,8 @@ export const providers: BaseProvider[] = [
     new WikipediaProvider(),
     new HuggingFaceProvider(),
     new OpenStreetMapProvider(),
+    new EpicProvider(),
+    new RobloxProvider(),
 ]
 
 export const genericOAuthConfig: GenericOAuthConfig<string>[] = providers
