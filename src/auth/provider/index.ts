@@ -3,11 +3,13 @@ import {FortyTwoProvider} from "@/auth/provider/fortytwo";
 import {BaseProvider} from "@/auth/provider/provider";
 import {LinkedInProvider} from "@/auth/provider/linkedin";
 import {TwitchProvider} from "@/auth/provider/twitch";
+import {FigmaProvider} from "@/auth/provider/figma";
 
 export const providers: BaseProvider[] = [
     new FortyTwoProvider(),
     new LinkedInProvider(),
     new TwitchProvider(),
+    new FigmaProvider()
 ]
 
 export const genericOAuthConfig: GenericOAuthConfig<string>[] = providers
