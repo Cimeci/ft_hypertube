@@ -81,11 +81,11 @@ export abstract class BaseProvider implements Provider {
     protected async getAvailableUsername(username: string) {
         let i = 0;
 
-        while (await isUsernameExist(username + (i === 0 ? "" : i))) {
+        while (await isUsernameExist(`${username}${i === 0 ? "" : i.toString()}`)) {
             i++;
         }
 
-        return username + (i === 0 ? "" : i.toString());
+        return `${username}${i === 0 ? "" : i.toString()}`;
     }
 
     public mapToUser(_profile: GenericOAuthUserInfo): Promise<OAuthMappedUser> {
