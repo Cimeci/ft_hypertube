@@ -72,7 +72,7 @@ export class FortyTwoProvider extends BaseProvider implements Provider {
 
         return {
             username: await this.getAvailableUsername(fortyTwoUser.login),
-            name: fortyTwoUser.displayname,
+            name: fortyTwoUser.displayname.slice(0, 64),
             email: fortyTwoUser.email,
             image: fortyTwoUser.avatar.link,
         };

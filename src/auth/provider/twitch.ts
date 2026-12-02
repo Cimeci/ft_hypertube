@@ -18,7 +18,7 @@ export class TwitchProvider extends BaseProvider implements Provider {
 
         return {
             username: await this.getAvailableUsername(twitchProfile.preferred_username.toLowerCase()),
-            name: twitchProfile.preferred_username,
+            name: twitchProfile.preferred_username.slice(0, 64),
             image: twitchProfile.picture,
         };
     }
