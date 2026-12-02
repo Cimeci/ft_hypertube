@@ -51,7 +51,7 @@ export class WikipediaProvider extends BaseProvider implements Provider {
         if (!wikipediaProfile.email) throw new Error("Wikipedia profile does not contain an email address");
 
         return {
-            username: this.getAvailableUsername(wikipediaProfile.username.slice(0, 64)),
+            username: await this.getAvailableUsername(wikipediaProfile.username.slice(0, 64)),
             name: (wikipediaProfile.realname ?? wikipediaProfile.username).slice(0, 64),
             email: wikipediaProfile.email,
         }

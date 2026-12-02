@@ -28,7 +28,7 @@ export class NotionProvider extends BaseProvider implements Provider {
         const username = this.mailToUsername(notionProfile.person.email) ?? `${notionProfile.id}`;
 
         return {
-            username: this.getAvailableUsername(username),
+            username: await this.getAvailableUsername(username),
             name: (notionProfile.name ?? username).slice(0, 64),
             image: notionProfile.avatar_url,
         }
