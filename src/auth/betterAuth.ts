@@ -1,0 +1,34 @@
+import {betterAuth} from "better-auth";
+import {prismaAdapter} from "better-auth/adapters/prisma";
+import {prisma} from "@/lib/prisma";
+import {genericOAuthConfig, socialProviders} from "@/auth/provider";
+import {genericOAuth} from "better-auth/plugins";
+
+export const Auth = betterAuth({
+    baseURL: "http://localhost:3000/",
+    database: prismaAdapter(prisma, {
+        provider: "postgresql",
+    }),
+
+    emailAndPassword: {
+        enabled: true
+    },
+    socialProviders: socialProviders,
+    plugins: [
+        genericOAuth({
+            config: genericOAuthConfig
+        })
+    ],
+
+    user: {
+        additionalFields: {
+            username: { type: "string", unique: true },
+            biography: { type: "string", defaultValue: "" },
+            link: { type: "string", nullable: true },
+        }
+    },
+
+    onAPIError: {
+        errorURL: "/auth/error"
+    }
+})

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { Auth } from "@/lib/auth";
+import { Auth } from "@/auth/betterAuth";
 
 export async function proxy(request: NextRequest) {
     const session = await Auth.api.getSession({

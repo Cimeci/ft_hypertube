@@ -1,5 +1,5 @@
 "use client";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/auth/client";
 
 export default function Home() {
   const { data: session, isPending } = authClient.useSession();
