@@ -1,0 +1,14 @@
+model VideoHashtag {
+  hashtagId    String
+  videoId     String
+
+  hashtag     Hashtag     @relation(name: "HashtagVideos", fields: [hashtagId], references: [id], onDelete: Cascade)
+  video       Video       @relation(name: "VideoHashtags", fields: [videoId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+
+  @@id([videoId, hashtagId])
+  @@index([hashtagId])
+  @@index([videoId])
+  @@map("video_hashtag")
+}

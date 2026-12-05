@@ -1,0 +1,17 @@
+model Media {
+  id          String      @id
+
+  videoId     String
+  video       Video       @relation(name: "VideoMedias", fields: [videoId], references: [id], onDelete: Cascade)
+
+  source      String
+
+  quality     String
+  ratio       Float       @default(1.777)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([videoId])
+  @@map("media")
+}

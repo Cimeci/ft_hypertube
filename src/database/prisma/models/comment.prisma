@@ -1,0 +1,26 @@
+model Comment {
+  id              String            @id
+
+  userId          String
+  videoId         String
+  user            User              @relation(name: "UserComments", fields: [userId], references: [id], onDelete: Cascade)
+  video           Video             @relation(name: "VideoComments", fields: [videoId], references: [id], onDelete: Cascade)
+
+  content         String            @db.Char(512)
+  respondToId     String?
+  respondTo       Comment?          @relation(name: "CommentResponses", fields: [respondToId], references: [id], onDelete: Cascade)
+
+  likeCount       Int               @default(0)
+  responseCount   Int               @default(0)
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  responses       Comment[]         @relation(name: "CommentResponses")
+  notifications   Notification[]    @relation(name: "CommentNotifications")
+  likes           CommentLike[]     @relation(name: "CommentLikes")
+
+  @@index([userId])
+  @@index([videoId])
+  @@map("comment")
+}

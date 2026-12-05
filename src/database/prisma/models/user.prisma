@@ -1,20 +1,34 @@
 model User {
-  id              String    @id
+  id                    String          @id
 
-  email           String    @unique
-  emailVerified   Boolean   @default(false)
+  email                 String          @unique
+  emailVerified         Boolean         @default(false)
 
-  username        String    @db.Char(64) @unique
-  name            String?   @db.Char(64)
-  biography       String?   @db.Char(512)
-  image           String?
-  link            String?
+  username              String          @db.Char(64) @unique
+  name                  String?         @db.Char(64)
+  biography             String?         @db.Char(512)
+  avatarUrl             String?
+  externalLink          String?
 
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  postCount             Int             @default(0)
+  followersCount        Int             @default(0)
+  followingCount        Int             @default(0)
 
-  sessions        Session[]
-  accounts        Account[]
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
 
+  sessions              Session[]       @relation(name: "UserSessions")
+  accounts              Account[]       @relation(name: "UserAccounts")
+  videos                Video[]         @relation(name: "UserVideos")
+  likes                 Like[]          @relation(name: "UserLikes")
+  followers             Follows[]       @relation(name: "UserFollowers")
+  following             Follows[]       @relation(name: "UserFollowings")
+  comments              Comment[]       @relation(name: "UserComments")
+  commentLikes          CommentLike[]   @relation(name: "UserCommentLikes")
+  notifications         Notification[]  @relation(name: "UserNotifications")
+  notificationsActor    Notification[]  @relation(name: "UserNotificationActors")
+
+  @@index([username])
+  @@index([name])
   @@map("user")
 }

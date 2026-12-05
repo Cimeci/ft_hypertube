@@ -1,0 +1,14 @@
+model CommentLike {
+  userId      String
+  commentId   String
+
+  user        User        @relation(name: "UserCommentLikes", fields: [userId], references: [id], onDelete: Cascade)
+  comment     Comment     @relation(name: "CommentLikes", fields: [commentId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+
+  @@id([userId, commentId])
+  @@index([userId])
+  @@index([commentId])
+  @@map("comment_like")
+}

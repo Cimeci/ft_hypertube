@@ -1,0 +1,8 @@
+model VideoCategoryWaitlist {
+  videoId       String      @unique
+  video         Video       @relation(name: "VideoCategoryWaitlist", fields: [videoId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime    @default(now())
+
+  @@map("video_category_waitlist")
+}

@@ -44,4 +44,4 @@ dist/
 .env
 
 # prisma
-src/database/
+src/database/generated

@@ -1,0 +1,14 @@
+model Hashtag {
+  id              String            @id
+
+  name            String            @unique
+  totalPost       Int               @default(0)
+
+  videos          VideoHashtag[]    @relation(name: "HashtagVideos")
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([name])
+  @@map("hashtag")
+}
