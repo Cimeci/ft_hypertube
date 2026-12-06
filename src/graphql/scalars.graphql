@@ -1,0 +1,8 @@
+#https://the-guild.dev/graphql/scalars/docs
+scalar Date
+scalar DateTime
+scalar Duration
+scalar EmailAddress
+scalar HexColorCode
+scalar IP
+scalar URL

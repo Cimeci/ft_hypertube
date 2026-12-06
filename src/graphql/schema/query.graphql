@@ -1,0 +1,4 @@
+type Query {
+    "Get user profile"
+    getUserProfile(username: String!): User
+}

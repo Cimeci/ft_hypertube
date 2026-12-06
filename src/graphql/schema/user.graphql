@@ -1,0 +1,20 @@
+"User on the platform"
+type User {
+    id: ID!
+
+    email: EmailAddress
+    emailVerified: Boolean
+
+    username: String!
+    name: String!
+    biography: String
+    avatarUrl: URL
+    externalLink: URL
+
+    postCount: Int!
+    followersCount: Int!
+    followingCount: Int!
+
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}

@@ -1,0 +1,6 @@
+query GetUserProfile {
+    getUserProfile(username: "demo") {
+        id
+        name
+    }
+}

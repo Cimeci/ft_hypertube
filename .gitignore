@@ -45,3 +45,6 @@ dist/
 
 # prisma
 src/database/generated
+
+# graphql
+src/graphql/types.ts

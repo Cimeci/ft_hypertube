@@ -11,7 +11,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "gql:generate": "graphql-codegen"
   },
   "dependencies": {
     "@apollo/server": "^5.5.4",
@@ -36,6 +37,8 @@
     "usehooks-ts": "^3.1.1"
   },
   "devDependencies": {
+    "@graphql-codegen/cli": "^8.0.0",
+    "@graphql-codegen/typescript-resolvers": "^7.0.1",
     "@iconify/react": "^6.0.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",

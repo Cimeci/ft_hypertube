@@ -1,4 +1,6 @@
-import schema from "@/schema.graphql"
+import scalars_gql from "@/graphql/scalars.graphql"
+import user_gql from "@/graphql/schema/user.graphql"
+import query_gql from "@/graphql/schema/query.graphql"
 import {gql} from "graphql-tag";
 import {ApolloServer} from "@apollo/server";
 import {addMocksToSchema} from "@graphql-tools/mock";
@@ -9,26 +11,30 @@ import {
     ApolloServerPluginLandingPageProductionDefault
 } from "@apollo/server/plugin/landingPage/default"
 
-const typeDefs = gql(schema);
+const typeDefs = gql(`
+${scalars_gql}
+${user_gql}
+${query_gql}
+`);
 
 const mocks = {
-    Track: () => ({
-        id: () => "track_01",
-        title: () => "Astro Kitty, Space Explorer",
-        author: () => {
-            return {
-                name: "Grumpy Cat",
-                photo:
-                    "https://res.cloudinary.com/apollographql/image/upload/v1730818804/odyssey/lift-off-api/catstrophysicist_bqfh9n_j0amow.jpg",
-            };
-        },
-        thumbnail: () =>
-            "https://res.cloudinary.com/apollographql/image/upload/v1730818804/odyssey/lift-off-api/nebula_cat_djkt9r_nzifdj.jpg",
-        length: () => 1210,
-        modulesCount: () => 6,
+    User: () => ({
+        id: () => "mockuser_00",
+        email: () => "mockuser@mock.com",
+        emailVerified: () => true,
+        username: () => "mockuser",
+        name: () => "Mock User",
+        biography: () => "Mock User Biography",
+        avatarUrl: () => "/aled.png",
+        externalLink: () => null,
+        postCount: () => 0,
+        followersCount: () => 0,
+        followingCount: () => 0,
+        createdAt: () => new Date(),
+        updatedAt: () => new Date(),
     }),
     Query: () => ({
-        tracksForHome: () => [...new Array(6)],
+        getUserProfile: () => ({}),
     }),
 };
 
