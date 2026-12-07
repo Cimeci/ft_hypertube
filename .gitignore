@@ -49,3 +49,4 @@ src/database/generated
 # graphql
 src/graphql/types.ts
 src/graphql/generated
+src/graphql/schema.ts
