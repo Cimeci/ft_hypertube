@@ -21,10 +21,13 @@ export const Auth = betterAuth({
     ],
 
     user: {
+        fields: {
+            image: "avatarUrl",
+        },
         additionalFields: {
             username: { type: "string", unique: true },
             biography: { type: "string", defaultValue: "" },
-            link: { type: "string", nullable: true },
+            externalLink: { type: "string", nullable: true },
         }
     },
 
