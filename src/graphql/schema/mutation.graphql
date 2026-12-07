@@ -1,0 +1,3 @@
+type Mutation {
+    updateUsername(newUsername: String!): UpdatedUser!
+}

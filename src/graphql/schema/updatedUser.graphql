@@ -1,0 +1,6 @@
+"Result of a mutation implicating a user"
+type UpdatedUser {
+    success: Boolean!
+    error: String
+    user: User
+}

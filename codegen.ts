@@ -21,7 +21,8 @@ const config: CodegenConfig = {
             config: {
                 contextType: "@/graphql/context#GQLContext",
                 mappers: {
-                    User: "@/graphql/models/User#UserModel"
+                    User: "@/graphql/models/User#UserModel",
+                    UpdatedUser: "@/graphql/models/UpdatedUser#UpdatedUserModel",
                 },
                 scalars
             }

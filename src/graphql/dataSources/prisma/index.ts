@@ -1,5 +1,9 @@
 import {prisma} from "@/lib/prisma";
 import {UserModel} from "@/graphql/models/User";
+import {UpdatedUserModel} from "@/graphql/models/UpdatedUser";
+import {NOT_LOGGED_IN_ERROR, UNKOWN_ERROR, UPDATE_ERROR, USERNAME_ALREADY_TAKEN_ERROR} from "@/graphql/constant/errors";
+import {checkUsernameValidity} from "@/lib/username";
+import {Prisma} from "@/database/prisma/generated/client";
 
 export class PrismaDataSource {
     public getUserProfile(username: string, sessionUsername: string): Promise<UserModel | null> {
@@ -21,5 +25,24 @@ export class PrismaDataSource {
             },
             where: { username },
         });
+    }
+
+    public async updateUsername(username: string, sessionId?: string): Promise<UpdatedUserModel> {
+        if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
+        try { checkUsernameValidity(username); } catch (err) {
+            return { ...UPDATE_ERROR((err as Error).message), user: null }
+        }
+        try {
+            const user = await prisma.user.update({
+                where: { id: sessionId },
+                data: { username }
+            });
+
+            return { success: true, user }
+        } catch(err) {
+            if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
+                return { ...USERNAME_ALREADY_TAKEN_ERROR, user: null }
+            return { ...UNKOWN_ERROR, user: null }
+        }
     }
 }
