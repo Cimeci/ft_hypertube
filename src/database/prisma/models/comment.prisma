@@ -6,7 +6,7 @@ model Comment {
   user            User              @relation(name: "UserComments", fields: [userId], references: [id], onDelete: Cascade)
   video           Video             @relation(name: "VideoComments", fields: [videoId], references: [id], onDelete: Cascade)
 
-  content         String            @db.Char(512)
+  content         String            @db.VarChar(512)
   respondToId     String?
   respondTo       Comment?          @relation(name: "CommentResponses", fields: [respondToId], references: [id], onDelete: Cascade)
 

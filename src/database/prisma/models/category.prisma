@@ -2,7 +2,7 @@ model Category {
   id                      String            @id
 
   name                    String
-  color                   String            @db.Char(7) @default("#FFOOOO")
+  color                   String            @db.VarChar(7) @default("#FFOOOO")
   totalPost               Int               @default(0)
 
   useInAiDetection        Boolean           @default(false)

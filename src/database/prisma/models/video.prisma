@@ -1,8 +1,8 @@
 model Video {
   id                String                    @id
 
-  title             String                    @db.Char(128)
-  description       String                    @db.Char(512)
+  title             String                    @db.VarChar(128)
+  description       String                    @db.VarChar(512)
   thumbnailUrl      String?
   duration          Int
 
