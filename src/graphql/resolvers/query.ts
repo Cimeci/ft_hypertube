@@ -1,0 +1,12 @@
+import {QueryResolvers} from "@/graphql/types";
+import {GQLContext} from "@/graphql/context";
+import {UserModel} from "@/graphql/models/User";
+
+export const Query: QueryResolvers = {
+    getUserProfile: async (_,
+                           { username },
+                           { dataSources, session }: GQLContext
+    ): Promise<UserModel | null> => {
+        return await dataSources.prisma.getUserProfile(username, session?.user.username ?? "");
+    },
+};

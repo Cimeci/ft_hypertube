@@ -1,14 +1,19 @@
 import { startServerAndCreateNextHandler } from "@as-integrations/next";
 import type { NextRequest } from "next/server";
 import {graphqlServer} from "@/lib/graphql";
+import {PrismaDataSource} from "@/graphql/dataSources/prisma";
+import {getSession} from "@/lib/session";
+import {GQLContext} from "@/graphql/context";
 
 
-const handler = startServerAndCreateNextHandler<NextRequest>(graphqlServer);
+const handler = startServerAndCreateNextHandler<NextRequest, GQLContext>(graphqlServer, {
+    context: async () => ({
+        dataSources: {
+            prisma: new PrismaDataSource(),
+        },
+        session: await getSession(),
+    }),
+});
 
-export async function GET(req: NextRequest) {
-    return handler(req);
-}
-
-export async function POST(req: NextRequest) {
-    return handler(req);
-}
+export const GET = handler;
+export const POST = handler;

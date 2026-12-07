@@ -9,6 +9,10 @@ const config: CodegenConfig = {
         "./src/graphql/types.ts": {
             plugins: ["typescript", "typescript-resolvers"],
             config: {
+                contextType: "@/graphql/context#GQLContext",
+                mappers: {
+                    User: "@/graphql/models/User#UserModel"
+                },
                 scalars: {
                     Date: "Date",
                     DateTime: "Date",
