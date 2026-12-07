@@ -1,0 +1,10 @@
+query GetUserProfile($username: String!) {
+    getUserProfile(username: $username) {
+        id
+        avatarUrl
+        username
+        name
+        biography
+        email
+    }
+}

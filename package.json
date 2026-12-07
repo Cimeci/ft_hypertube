@@ -12,8 +12,10 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "gql:generate": "graphql-codegen",
-    "gql:schema": "bash ./src/graphql/generateSchema.sh"
+    "gql:generate": "npm run gql:schema && npm run gql:queries && npm run gql:codegen",
+    "gql:codegen": "graphql-codegen",
+    "gql:schema": "bash ./src/graphql/generateSchema.sh",
+    "gql:queries": "bash ./src/graphql/generateQueries.sh"
   },
   "dependencies": {
     "@apollo/client": "^4.3.9",

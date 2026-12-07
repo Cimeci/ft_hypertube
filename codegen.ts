@@ -28,7 +28,7 @@ const config: CodegenConfig = {
         },
         "./src/graphql/generated/": {
             preset: "client",
-            documents: ["./src/graphql/query/*.ts"],
+            documents: ["./src/graphql/query/generated/*.ts"],
             config: {scalars},
             presetConfig: {
                 gqlTagName: "gql",
