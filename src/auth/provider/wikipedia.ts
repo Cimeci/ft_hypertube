@@ -54,6 +54,7 @@ export class WikipediaProvider extends BaseProvider implements Provider {
             username: await this.getAvailableUsername(wikipediaProfile.username.slice(0, 64)),
             name: (wikipediaProfile.realname ?? wikipediaProfile.username).slice(0, 64),
             email: wikipediaProfile.email,
+            emailVerified: wikipediaProfile.email_verified,
         }
     }
 }

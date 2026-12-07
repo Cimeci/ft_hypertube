@@ -24,7 +24,8 @@ export class FigmaProvider extends BaseProvider implements Provider {
         return {
             username: await this.getAvailableUsername(username),
             name: figmaProfile.handle.slice(0, 64),
-            image: figmaProfile.img_url,
+            avatarUrl: figmaProfile.img_url,
+            emailVerified: true,
         };
     }
 }

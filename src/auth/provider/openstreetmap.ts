@@ -45,6 +45,7 @@ export class OpenStreetMapProvider extends BaseProvider implements Provider {
             username: await this.getAvailableUsername(osmProfile.id.toString()),
             name: (osmProfile.display_name).slice(0, 64),
             email: `${osmProfile.id}@openstreetmap.org`,
+            emailVerified: true,
         };
     }
 }

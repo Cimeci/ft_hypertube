@@ -30,7 +30,8 @@ export class NotionProvider extends BaseProvider implements Provider {
         return {
             username: await this.getAvailableUsername(username),
             name: (notionProfile.name ?? username).slice(0, 64),
-            image: notionProfile.avatar_url,
+            avatarUrl: notionProfile.avatar_url,
+            emailVerified: true,
         }
     }
 }

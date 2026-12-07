@@ -36,6 +36,7 @@ export class EpicProvider extends BaseProvider implements Provider {
             username: await this.getAvailableUsername(username),
             name: (epicProfile.name ?? epicProfile.preferred_username ?? username).slice(0, 64),
             email: epicProfile.email ?? `${epicProfile.sub}@epicgames.placeholder.invalid`,
+            emailVerified: false,
         };
     }
 }

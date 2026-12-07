@@ -1,5 +1,5 @@
 import {GenericOAuthUserInfo} from "better-auth/plugins";
-import {OAuth2Tokens, OAuthMappedUser} from "better-auth";
+import {OAuthMappedUser} from "better-auth";
 import {BaseProvider, Provider} from "@/auth/provider/provider";
 
 export interface FortyTwoUser {
@@ -54,19 +54,6 @@ export class FortyTwoProvider extends BaseProvider implements Provider {
         });
     }
 
-    public getUserInfo = async (token: OAuth2Tokens): Promise<GenericOAuthUserInfo> => {
-        const f = await fetch(this.userInfoUrl!, {
-            headers: {
-                Authorization: `Bearer ${token.accessToken}`,
-            },
-        });
-        const j = await f.json();
-        return {
-            ...j,
-            avatar: j.image,
-        }
-    }
-
     public async mapToUser(profile: GenericOAuthUserInfo): Promise<OAuthMappedUser> {
         const fortyTwoUser = profile as unknown as FortyTwoUser;
 
@@ -74,7 +61,8 @@ export class FortyTwoProvider extends BaseProvider implements Provider {
             username: await this.getAvailableUsername(fortyTwoUser.login),
             name: fortyTwoUser.displayname.slice(0, 64),
             email: fortyTwoUser.email,
-            image: fortyTwoUser.avatar.link,
+            avatarUrl: fortyTwoUser.avatar.link,
+            emailVerified: true,
         };
     }
 }

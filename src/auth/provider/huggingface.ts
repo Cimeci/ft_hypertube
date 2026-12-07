@@ -23,7 +23,8 @@ export class HuggingFaceProvider extends BaseProvider implements Provider {
             username: await this.getAvailableUsername(huggingfaceProfile.preferred_username.toLowerCase().slice(0, 64)),
             email: huggingfaceProfile.email,
             name: huggingfaceProfile.name.slice(0, 64),
-            image: huggingfaceProfile.picture,
+            avatarUrl: huggingfaceProfile.picture,
+            emailVerified: huggingfaceProfile.email_verified,
         }
     }
 }

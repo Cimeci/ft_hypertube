@@ -21,6 +21,7 @@ export class LinkedInProvider extends BaseProvider implements Provider {
         return {
             username: await this.getAvailableUsername(username),
             name: username,
+            emailVerified: true,
         };
     }
 }

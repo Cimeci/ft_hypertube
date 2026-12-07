@@ -37,6 +37,7 @@ export class RobloxProvider extends BaseProvider implements Provider {
             username: await this.getAvailableUsername(username),
             name: (robloxProfile.displayName ?? robloxProfile.name ?? username).slice(0, 64),
             email: robloxProfile.email ?? `${robloxProfile.id ?? robloxProfile.sub}@roblox.placeholder.invalid`,
+            emailVerified: robloxProfile.email !== undefined,
         };
     }
 }
