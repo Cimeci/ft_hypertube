@@ -2,14 +2,14 @@
 
 PROJECT_DIR=$(git rev-parse --show-toplevel)
 
-IMPORT_LIST=""
-GRAPHQL_SCHEMA=""
+IMPORT_LIST='import scalars_gql from "@/graphql/scalars.graphql"'$'\n'
+GRAPHQL_SCHEMA='${scalars_gql}'$'\n'
 
 for FILEPATH in "$PROJECT_DIR/src/graphql/schema/"*.graphql; do
   FILENAME="${FILEPATH##*/}"
   NAME="${FILENAME%.*}"
 
-  IMPORT_LIST+="import ${NAME}_gql from \"schema/$FILENAME\""$'\n'
+  IMPORT_LIST+="import ${NAME}_gql from \"@/graphql/schema/$FILENAME\""$'\n'
   GRAPHQL_SCHEMA+='${'"$NAME"'_gql}'$'\n'
 
   printf "\33[2KAdding ${FILENAME}...\r"
