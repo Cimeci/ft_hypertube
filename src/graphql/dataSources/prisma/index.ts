@@ -52,9 +52,9 @@ export class PrismaDataSource {
         }
     }
 
-    public async updateName(name: string, sessionId?: string): Promise<UpdatedUserModel> {
+    public async updateName(name?: string, sessionId?: string): Promise<UpdatedUserModel> {
         if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
-        if (name?.length > 64 ) return { ...NAME_TOO_LONG_ERROR, user: null }
+        if ((name?.length ?? 0) > 64 ) return { ...NAME_TOO_LONG_ERROR, user: null }
 
         try {
             const user = await prisma.user.update({

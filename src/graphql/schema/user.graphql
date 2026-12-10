@@ -6,7 +6,7 @@ type User {
     emailVerified: Boolean
 
     username: String!
-    name: String!
+    name: String
     biography: String
     avatarUrl: URL
     externalLink: URL

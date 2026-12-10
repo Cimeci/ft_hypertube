@@ -1,4 +1,4 @@
-mutation UpdateName($name: String!) {
+mutation UpdateName($name: String) {
     updateName(newName: $name) {
         success
         error
