@@ -1,4 +1,5 @@
 type Mutation {
     updateUsername(newUsername: String!): UpdatedUser!
     updateName(newName: String): UpdatedUser!
+    updateBiography(newBiography: String): UpdatedUser!
 }
