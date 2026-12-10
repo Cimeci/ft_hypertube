@@ -1,7 +1,13 @@
 import {prisma} from "@/lib/prisma";
 import {UserModel} from "@/graphql/models/User";
 import {UpdatedUserModel} from "@/graphql/models/UpdatedUser";
-import {NOT_LOGGED_IN_ERROR, UNKOWN_ERROR, UPDATE_ERROR, USERNAME_ALREADY_TAKEN_ERROR} from "@/graphql/constant/errors";
+import {
+    NAME_TOO_LONG_ERROR,
+    NOT_LOGGED_IN_ERROR,
+    UNKOWN_ERROR,
+    UPDATE_ERROR,
+    USERNAME_ALREADY_TAKEN_ERROR
+} from "@/graphql/constant/errors";
 import {checkUsernameValidity} from "@/lib/username";
 import {Prisma} from "@/database/prisma/generated/client";
 
@@ -44,5 +50,19 @@ export class PrismaDataSource {
                 return { ...USERNAME_ALREADY_TAKEN_ERROR, user: null }
             return { ...UNKOWN_ERROR, user: null }
         }
+    }
+
+    public async updateName(name: string, sessionId?: string): Promise<UpdatedUserModel> {
+        if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
+        if (name?.length > 64 ) return { ...NAME_TOO_LONG_ERROR, user: null }
+
+        try {
+            const user = await prisma.user.update({
+                where: { id: sessionId },
+                data: { name }
+            });
+
+            return { success: true, user }
+        } catch { return { ...UNKOWN_ERROR, user: null } }
     }
 }

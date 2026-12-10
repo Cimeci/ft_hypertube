@@ -9,4 +9,11 @@ export const Mutation: MutationResolvers = {
     ): Promise<UpdatedUserModel> => {
         return await dataSources.prisma.updateUsername(newUsername, session?.user.id);
     },
+    updateName: async (
+        _,
+        { newName },
+        { dataSources, session }: GQLContext
+    ): Promise<UpdatedUserModel> => {
+        return await dataSources.prisma.updateName(newName, session?.user.id);
+    }
 };

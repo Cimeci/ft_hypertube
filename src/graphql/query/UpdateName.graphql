@@ -1,0 +1,10 @@
+mutation UpdateName($name: String!) {
+    updateName(newName: $name) {
+        success
+        error
+        user {
+            id
+            name
+        }
+    }
+}
