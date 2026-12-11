@@ -22,5 +22,12 @@ export const Mutation: MutationResolvers = {
         { dataSources, session }: GQLContext
     ): Promise<UpdatedUserModel> => {
         return await dataSources.prisma.user.updateBiography(newBiography, session?.user.id);
+    },
+    updateExternalLink: async (
+        _,
+        { newUrl },
+        { dataSources, session }: GQLContext
+    ): Promise<UpdatedUserModel> => {
+        return await dataSources.prisma.user.updateExternalLink(newUrl, session?.user.id);
     }
 };

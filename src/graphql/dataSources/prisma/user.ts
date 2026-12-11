@@ -2,7 +2,7 @@ import {prisma} from "@/lib/prisma";
 import {UserModel} from "@/graphql/models/User";
 import {UpdatedUserModel} from "@/graphql/models/UpdatedUser";
 import {
-    BIOGRAPHY_TOO_LONG_ERROR,
+    BIOGRAPHY_TOO_LONG_ERROR, INVALID_PROTOCOL_ERROR, INVALID_URL_ERROR,
     NAME_TOO_LONG_ERROR,
     NOT_LOGGED_IN_ERROR,
     UNKOWN_ERROR,
@@ -78,7 +78,27 @@ export class PrismaUserDataSource {
             return { success: true, user }
         } catch { return { ...UNKOWN_ERROR, user: null } }
     }
+    public async updateExternalLink(newUrl?: string | null, sessionId?: string): Promise<UpdatedUserModel> {
+        if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
+        if (newUrl !== undefined && newUrl !== null) {
+            try {
+                const url = new URL(newUrl);
+                if (url.protocol !== "https:") return {...INVALID_PROTOCOL_ERROR, user: null}
+                if (url.hostname.lastIndexOf(".") === -1) return { ...INVALID_URL_ERROR, user: null }
+            } catch {
+                return {...INVALID_URL_ERROR, user: null}
+            }
+        }
 
+        try {
+            const user = await prisma.user.update({
+                where: { id: sessionId },
+                data: { externalLink: newUrl }
+            });
+
+            return { success: true, user }
+        } catch { return { ...UNKOWN_ERROR, user: null } }
+    }
 }
 
 

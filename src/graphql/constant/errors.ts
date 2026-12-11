@@ -13,5 +13,8 @@ export const NAME_TOO_LONG_ERROR = UPDATE_ERROR("Name too long.");
 
 export const BIOGRAPHY_TOO_LONG_ERROR = UPDATE_ERROR("Biography too long.");
 
+export const INVALID_URL_ERROR = UPDATE_ERROR("Invalid URL.");
+export const INVALID_PROTOCOL_ERROR = UPDATE_ERROR("Invalid protocol. Must be https.");
+
 export const UNKOWN_ERROR: UpdatedBaseModel = UPDATE_ERROR("Unknown error.");
 

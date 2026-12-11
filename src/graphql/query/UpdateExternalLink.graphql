@@ -1,0 +1,10 @@
+mutation UpdateExternalLink($url: String) {
+    updateExternalLink(newUrl: $url) {
+        success
+        error
+        user {
+            id
+            externalLink
+        }
+    }
+}
