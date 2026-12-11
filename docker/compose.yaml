@@ -16,32 +16,55 @@ services:
     image: chrislusf/seaweedfs:latest
     container_name: seaweed-master
     command: master -ip.bind=0.0.0.0 -port=9333
+    networks:
+      - seaweed
 
   seaweed-volume:
     image: chrislusf/seaweedfs:latest
     container_name: seaweed-volume
-    command: volume -mserver=master:9333 -port=8080 -ip.bind=0.0.0.0
+    command: volume -mserver=seaweed-master:9333 -port=8080 -ip.bind=0.0.0.0
     depends_on:
       - seaweed-master
+    networks:
+      - seaweed
 
   seaweed-filer:
     image: chrislusf/seaweedfs:latest
     container_name: seaweed-filer
-    command: filer -master=master:9333 -port=8888 -ip.bind=0.0.0.0
+    command: filer -master=seaweed-master:9333 -port=8888 -ip.bind=0.0.0.0
     depends_on:
       - seaweed-master
       - seaweed-volume
+    networks:
+      - seaweed
 
   seaweed-s3:
     image: chrislusf/seaweedfs:latest
     container_name: seaweed-s3
-    command: s3 -filer=filer:8888 -port=8333 -ip.bind=0.0.0.0
+    command: s3 -filer=seaweed-filer:8888 -port=8333 -ip.bind=0.0.0.0
     ports:
       - "8333:8333"
     depends_on:
       - seaweed-filer
+    networks:
+      - seaweed
+
+  nginx:
+    image: nginx:stable-alpine
+    depends_on:
+      - seaweed-s3
+      - postgres
+    networks:
+      - app
+      - seaweed
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - "80:80"
+
 
 networks:
   app:
     driver: bridge
   seaweed:
+    driver: bridge
