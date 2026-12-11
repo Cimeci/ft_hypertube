@@ -43,6 +43,9 @@ node_modules/
 dist/
 .env
 
+# ai
+opencode.json
+
 # prisma
 src/database/generated
 
