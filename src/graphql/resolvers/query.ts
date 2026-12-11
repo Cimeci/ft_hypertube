@@ -7,6 +7,6 @@ export const Query: QueryResolvers = {
                            { username },
                            { dataSources, session }: GQLContext
     ): Promise<UserModel | null> => {
-        return await dataSources.prisma.getUserProfile(username, session?.user.username ?? "");
+        return await dataSources.prisma.user.getUserProfile(username, session?.user.username ?? "");
     },
 };

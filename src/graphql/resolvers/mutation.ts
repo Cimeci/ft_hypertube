@@ -7,20 +7,20 @@ export const Mutation: MutationResolvers = {
                            { newUsername },
                            { dataSources, session }: GQLContext
     ): Promise<UpdatedUserModel> => {
-        return await dataSources.prisma.updateUsername(newUsername, session?.user.id);
+        return await dataSources.prisma.user.updateUsername(newUsername, session?.user.id);
     },
     updateName: async (
         _,
         { newName },
         { dataSources, session }: GQLContext
     ): Promise<UpdatedUserModel> => {
-        return await dataSources.prisma.updateName(newName, session?.user.id);
+        return await dataSources.prisma.user.updateName(newName, session?.user.id);
     },
     updateBiography: async (
         _,
         { newBiography },
         { dataSources, session }: GQLContext
     ): Promise<UpdatedUserModel> => {
-        return await dataSources.prisma.updateBiography(newBiography, session?.user.id);
+        return await dataSources.prisma.user.updateBiography(newBiography, session?.user.id);
     }
 };
