@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    networks:
+      - app
+    env_file:
+      - ../.env
+    restart: on-failure
+    healthcheck:
+      test: [ 'CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}' ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  seaweed-master:
+    image: chrislusf/seaweedfs:latest
+    container_name: seaweed-master
+    command: master -ip.bind=0.0.0.0 -port=9333
+
+  seaweed-volume:
+    image: chrislusf/seaweedfs:latest
+    container_name: seaweed-volume
+    command: volume -mserver=master:9333 -port=8080 -ip.bind=0.0.0.0
+    depends_on:
+      - seaweed-master
+
+  seaweed-filer:
+    image: chrislusf/seaweedfs:latest
+    container_name: seaweed-filer
+    command: filer -master=master:9333 -port=8888 -ip.bind=0.0.0.0
+    depends_on:
+      - seaweed-master
+      - seaweed-volume
+
+  seaweed-s3:
+    image: chrislusf/seaweedfs:latest
+    container_name: seaweed-s3
+    command: s3 -filer=filer:8888 -port=8333 -ip.bind=0.0.0.0
+    ports:
+      - "8333:8333"
+    depends_on:
+      - seaweed-filer
+
+networks:
+  app:
+    driver: bridge
+  seaweed:

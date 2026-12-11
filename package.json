@@ -15,7 +15,8 @@
     "gql:generate": "npm run gql:schema && npm run gql:queries && npm run gql:codegen",
     "gql:codegen": "graphql-codegen",
     "gql:schema": "bash ./src/graphql/generateSchema.sh",
-    "gql:queries": "bash ./src/graphql/generateQueries.sh"
+    "gql:queries": "bash ./src/graphql/generateQueries.sh",
+    "docker:dev": "docker compose -f ./docker/compose.yaml -f ./docker/dev/compose.yaml up --build"
   },
   "dependencies": {
     "@apollo/client": "^4.3.9",
