@@ -1,0 +1,14 @@
+export const USERNAME_VALIDITY_REGEX = /^[a-z0-9][a-z0-9._]{2,63}$/
+
+export function checkUsernameValidity(username: string): void {
+    if (username.length < 3 || username.length > 64)
+        throw new Error(`Username too ${username.length < 3 ? "short" : "long"}.`);
+    if (username[0] === "." || username[0] === "_")
+        throw new Error("Username must not start with '.' or '_'.");
+    username.split("").forEach((char) => {
+        if (!/^[a-z0-9._]$/.test(char))
+            throw new Error("Invalid character used.");
+    })
+    if (!USERNAME_VALIDITY_REGEX.test(username))
+        throw new Error("Invalid username.");
+}

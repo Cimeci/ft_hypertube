@@ -1,0 +1,14 @@
+model Follows {
+  followerId      String
+  followingId     String
+
+  follower        User        @relation(name: "UserFollowers", fields: [followerId], references: [id], onDelete: Cascade)
+  following       User        @relation(name: "UserFollowings", fields: [followingId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime    @default(now())
+
+  @@id([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+  @@map("follows")
+}

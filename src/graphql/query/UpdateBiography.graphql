@@ -1,0 +1,10 @@
+mutation UpdateBiography($bio: String) {
+    updateBiography(newBiography: $bio) {
+        success
+        error
+        user {
+            id,
+            biography
+        }
+    }
+}

@@ -1,24 +1,20 @@
-import {NextIntlClientProvider} from "next-intl";
-import {ContextUser, UserProvider} from "@/components/UserProvider";
-import {Sidebar} from "@/components/sidebar/Sidebar";
-import {getSession} from "@/lib/session";
+"use client";
+import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
+import {ApolloProvider} from "@apollo/client/react";
+import {isProduction} from "better-auth";
 
-export default async function AppLayout({children}: {children: React.ReactNode}) {
-    const session = await getSession();
-    const user: ContextUser | null = session ? {
-        id: session.user.id,
-        name: session.user.name,
-        email: session.user.email,
-        image: session.user.image ?? null,
-    } : null;
+const client = new ApolloClient({
+    link: new HttpLink({ uri: "/api/graphql" }),
+    cache: new InMemoryCache(),
+    devtools: {
+        enabled: !isProduction,
+    },
+});
 
+export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
-        <NextIntlClientProvider>
-            <UserProvider user={user}>
-                <Sidebar>
-                {children}
-                </Sidebar>
-            </UserProvider>
-        </NextIntlClientProvider>
-    );
+        <ApolloProvider client={client}>
+            {children}
+        </ApolloProvider>
+    )
 }

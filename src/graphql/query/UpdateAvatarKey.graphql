@@ -1,0 +1,10 @@
+mutation UpdateAvatarKey($key: String) {
+    updateAvatarKey(key: $key) {
+        success
+        error
+        user {
+            id
+            avatarUrl
+        }
+    }
+}
