@@ -1,21 +1,13 @@
 services:
-  postgres:
+  postgres: # PostgreSQL database, exposed for local development and debugging
     ports:
       - "5432:5432"
-  nginx:
-    environment:
-      NODE_UPSTREAM: host.docker.internal:3000
-    volumes:
-      - ./dev/nginx.conf:/etc/nginx/templates/default.conf.template
-    develop:
-      watch:
-        - action: sync+exec
-          path: ./services/nginx/nginx.conf
-          target: /etc/nginx/templates/default.conf.template
-          exec:
-            command: /bin/sh -c "envsubst '$$NEXT_PUBLIC_BASE_URL $$NODE_UPSTREAM' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && nginx -s reload"
 
+  seaweed-s3: # S3-compatible storage, required for AWS CLI integration
+    ports:
+      - "8333:8333"
 
-
-
-
+  caddy: # Reverse proxy and HTTP entry point for the application
+    ports:
+      - "80:80"
+      - "9000:9000"

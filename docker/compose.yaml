@@ -1,70 +1,112 @@
 services:
   postgres:
     image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     networks:
       - app
-    env_file:
-      - ../.env
-    restart: on-failure
+    restart: unless-stopped
     healthcheck:
-      test: [ 'CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}' ]
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 10s
       timeout: 5s
       retries: 10
 
   seaweed-master:
-    image: chrislusf/seaweedfs:latest
-    container_name: seaweed-master
-    command: master -ip.bind=0.0.0.0 -port=9333
+    image: chrislusf/seaweedfs:4.57
+    command: master -ip=seaweed-master -ip.bind=0.0.0.0 -port=9333 -peers=seaweed-master:9333
     networks:
       - seaweed
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '-', 'http://seaweed-master:9333/cluster/status']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - seaweed-master-data:/data
 
   seaweed-volume:
-    image: chrislusf/seaweedfs:latest
-    container_name: seaweed-volume
+    image: chrislusf/seaweedfs:4.57
     command: volume -mserver=seaweed-master:9333 -port=8080 -ip.bind=0.0.0.0
     depends_on:
-      - seaweed-master
+      seaweed-master:
+        condition: service_healthy
     networks:
       - seaweed
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://seaweed-volume:8080/status']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   seaweed-filer:
-    image: chrislusf/seaweedfs:latest
-    container_name: seaweed-filer
+    image: chrislusf/seaweedfs:4.57
     command: filer -master=seaweed-master:9333 -port=8888 -ip.bind=0.0.0.0
     depends_on:
-      - seaweed-master
-      - seaweed-volume
+      seaweed-master:
+        condition: service_healthy
+      seaweed-volume:
+        condition: service_healthy
     networks:
       - seaweed
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://seaweed-filer:8888/']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   seaweed-s3:
-    image: chrislusf/seaweedfs:latest
-    container_name: seaweed-s3
-    command: s3 -filer=seaweed-filer:8888 -port=8333 -ip.bind=0.0.0.0
-    ports:
-      - "8333:8333"
+    build: ./image/seaweed-s3
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
     depends_on:
-      - seaweed-filer
+      seaweed-filer:
+        condition: service_healthy
     networks:
       - seaweed
+    restart: unless-stopped
 
-  nginx:
-    image: nginx:stable-alpine
+  web:
+    profiles: [web]
+    build:
+      context: ..
+      dockerfile: docker/image/web/Dockerfile
     depends_on:
-      - seaweed-s3
-      - postgres
+      postgres:
+        condition: service_healthy
     networks:
       - app
       - seaweed
-    extra_hosts:
-      - 'host.docker.internal:host-gateway'
-    ports:
-      - "80:80"
+    restart: unless-stopped
 
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:-http://localhost}
+      UPSTREAM: ${UPSTREAM:-host.docker.internal:3000}
+      S3_ORIGIN: ${S3_ORIGIN:-http://localhost:9000}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - app
+      - seaweed
+    restart: unless-stopped
 
 networks:
   app:
     driver: bridge
   seaweed:
     driver: bridge
+
+volumes:
+  seaweed-master-data:
+  caddy-data:
+  caddy-config:
