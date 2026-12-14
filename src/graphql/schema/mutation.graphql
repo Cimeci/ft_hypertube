@@ -3,4 +3,5 @@ type Mutation {
     updateName(newName: String): UpdatedUser!
     updateBiography(newBiography: String): UpdatedUser!
     updateExternalLink(newUrl: String): UpdatedUser!
+    updateAvatarKey(key: String): UpdatedUser!
 }

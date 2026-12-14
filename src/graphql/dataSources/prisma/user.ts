@@ -2,7 +2,7 @@ import {prisma} from "@/lib/prisma";
 import {UserModel} from "@/graphql/models/User";
 import {UpdatedUserModel} from "@/graphql/models/UpdatedUser";
 import {
-    BIOGRAPHY_TOO_LONG_ERROR, INVALID_PROTOCOL_ERROR, INVALID_URL_ERROR,
+    BIOGRAPHY_TOO_LONG_ERROR, INVALID_KEY_ERROR, INVALID_PROTOCOL_ERROR, INVALID_URL_ERROR,
     NAME_TOO_LONG_ERROR,
     NOT_LOGGED_IN_ERROR,
     UNKOWN_ERROR,
@@ -11,6 +11,7 @@ import {
 } from "@/graphql/constant/errors";
 import {checkUsernameValidity} from "@/lib/username";
 import {Prisma} from "@/database/prisma/generated/client";
+import {BUCKETS_NAME, headObject} from "@/lib/s3";
 
 export class PrismaUserDataSource {
     public getUserProfile(username: string, sessionUsername: string): Promise<UserModel | null> {
@@ -30,61 +31,70 @@ export class PrismaUserDataSource {
                 createdAt: true,
                 updatedAt: true
             },
-            where: { username },
+            where: {username},
         });
     }
 
     public async updateUsername(username: string, sessionId?: string): Promise<UpdatedUserModel> {
-        if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
-        try { checkUsernameValidity(username); } catch (err) {
-            return { ...UPDATE_ERROR((err as Error).message), user: null }
+        if (!sessionId) return {...NOT_LOGGED_IN_ERROR, user: null}
+        try {
+            checkUsernameValidity(username);
+        } catch (err) {
+            return {...UPDATE_ERROR((err as Error).message), user: null}
         }
         try {
             const user = await prisma.user.update({
-                where: { id: sessionId },
-                data: { username }
+                where: {id: sessionId},
+                data: {username}
             });
 
-            return { success: true, user }
-        } catch(err) {
+            return {success: true, user}
+        } catch (err) {
             if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
-                return { ...USERNAME_ALREADY_TAKEN_ERROR, user: null }
-            return { ...UNKOWN_ERROR, user: null }
+                return {...USERNAME_ALREADY_TAKEN_ERROR, user: null}
+            return {...UNKOWN_ERROR, user: null}
         }
     }
+
     public async updateName(name?: string | null, sessionId?: string): Promise<UpdatedUserModel> {
-        if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
-        if ((name?.length ?? 0) > 64 ) return { ...NAME_TOO_LONG_ERROR, user: null }
+        if (!sessionId) return {...NOT_LOGGED_IN_ERROR, user: null}
+        if ((name?.length ?? 0) > 64) return {...NAME_TOO_LONG_ERROR, user: null}
 
         try {
             const user = await prisma.user.update({
-                where: { id: sessionId },
-                data: { name }
+                where: {id: sessionId},
+                data: {name}
             });
 
-            return { success: true, user }
-        } catch { return { ...UNKOWN_ERROR, user: null } }
+            return {success: true, user}
+        } catch {
+            return {...UNKOWN_ERROR, user: null}
+        }
     }
+
     public async updateBiography(biography?: string | null, sessionId?: string): Promise<UpdatedUserModel> {
-        if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
-        if ((biography?.length ?? 0) > 512 ) return { ...BIOGRAPHY_TOO_LONG_ERROR, user: null }
+        if (!sessionId) return {...NOT_LOGGED_IN_ERROR, user: null}
+        if ((biography?.length ?? 0) > 512) return {...BIOGRAPHY_TOO_LONG_ERROR, user: null}
 
         try {
             const user = await prisma.user.update({
-                where: { id: sessionId },
-                data: { biography }
+                where: {id: sessionId},
+                data: {biography}
             });
 
-            return { success: true, user }
-        } catch { return { ...UNKOWN_ERROR, user: null } }
+            return {success: true, user}
+        } catch {
+            return {...UNKOWN_ERROR, user: null}
+        }
     }
+
     public async updateExternalLink(newUrl?: string | null, sessionId?: string): Promise<UpdatedUserModel> {
-        if (!sessionId) return { ...NOT_LOGGED_IN_ERROR, user: null }
+        if (!sessionId) return {...NOT_LOGGED_IN_ERROR, user: null}
         if (newUrl !== undefined && newUrl !== null) {
             try {
                 const url = new URL(newUrl);
                 if (url.protocol !== "https:") return {...INVALID_PROTOCOL_ERROR, user: null}
-                if (url.hostname.lastIndexOf(".") === -1) return { ...INVALID_URL_ERROR, user: null }
+                if (url.hostname.lastIndexOf(".") === -1) return {...INVALID_URL_ERROR, user: null}
             } catch {
                 return {...INVALID_URL_ERROR, user: null}
             }
@@ -92,12 +102,35 @@ export class PrismaUserDataSource {
 
         try {
             const user = await prisma.user.update({
-                where: { id: sessionId },
-                data: { externalLink: newUrl }
+                where: {id: sessionId},
+                data: {externalLink: newUrl}
             });
 
-            return { success: true, user }
-        } catch { return { ...UNKOWN_ERROR, user: null } }
+            return {success: true, user}
+        } catch {
+            return {...UNKOWN_ERROR, user: null}
+        }
+    }
+
+    public async updateAvatarKey(key?: string | null, sessionId?: string): Promise<UpdatedUserModel> {
+        if (!sessionId) return {...NOT_LOGGED_IN_ERROR, user: null}
+
+        try {
+            if (key !== undefined && key !== null) {
+                const object = await headObject(BUCKETS_NAME.AVATAR, `uploads/${key}`);
+                if (object === null) return {...INVALID_KEY_ERROR, user: null}
+            }
+
+            const user = await prisma.user.update({
+                where: {id: sessionId},
+                data: {avatarUrl: key === undefined || key === null ? null : `/avatar/${key}`}
+            });
+
+            return {success: true, user}
+        } catch {
+            return {...UNKOWN_ERROR, user: null}
+        }
+
     }
 }
 
