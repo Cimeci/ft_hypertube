@@ -1,31 +1,23 @@
 "use client";
-
 import {createContext, useContext, type ReactNode} from "react";
 import {useRouter} from "next/navigation";
-import {authClient} from "@/lib/auth-client";
-
-export interface ContextUser {
-    id: string;
-    name: string;
-    email: string;
-    image: string | null;
-}
+import {authClient} from "@/auth/client";
+import {AuthSession} from "@/auth/types";
 
 interface UserContextValue {
-    user: ContextUser | null;
+    user: AuthSession["user"] | null;
     logout: () => Promise<void>;
 }
 
 const UserContext = createContext<UserContextValue | null>(null);
 
-export function UserProvider({user, children}: {user: ContextUser | null; children: ReactNode}) {
+export function UserProvider({user, children}: {user: AuthSession["user"] | null; children: ReactNode}) {
     const router = useRouter();
 
     const logout = async () => {
         const {error} = await authClient.signOut();
         if (error) return;
         router.push("/auth/login");
-        router.refresh();
     };
 
     return (

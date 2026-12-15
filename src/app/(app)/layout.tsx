@@ -1,20 +1,20 @@
-"use client";
-import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
-import {ApolloProvider} from "@apollo/client/react";
-import {isProduction} from "better-auth";
+import {Sidebar} from "@/components/sidebar/Sidebar";
+import ClientAppLayout from "./client.layout";
+import {UserProvider} from "@/components/UserProvider";
+import {getSession} from "@/lib/session";
+import {redirect} from "next/navigation";
 
-const client = new ApolloClient({
-    link: new HttpLink({ uri: "/api/graphql" }),
-    cache: new InMemoryCache(),
-    devtools: {
-        enabled: !isProduction,
-    },
-});
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+    const session = await getSession();
+    if (session === null) return redirect("/auth/login");
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
-        <ApolloProvider client={client}>
-            {children}
-        </ApolloProvider>
+        <UserProvider user={session.user}>
+            <Sidebar>
+                <ClientAppLayout>
+                    {children}
+                </ClientAppLayout>
+            </Sidebar>
+        </UserProvider>
     )
 }

@@ -1,7 +1,7 @@
 import {Transition} from "motion";
 import { motion } from "motion/react";
 import Logo from "@/components/ui/Logo";
-import {Placeholder} from "@getpapillon/papicons";
+import {Sidebar} from "@getpapillon/papicons";
 import {SidebarIconButton} from "@/components/sidebar/SidebarIconButton";
 import {SidebarSearchBar} from "@/components/sidebar/SidebarSearchBar";
 
@@ -42,7 +42,7 @@ export function SidebarHeader({isWrap, toggleWrap, transition}: SidebarHeaderPro
                     <Logo size={30} />
                 </motion.div>
                 <SidebarIconButton isWrap={isWrap} onClick={toggleWrap} transition={transition}>
-                    <Placeholder />
+                    <Sidebar />
                 </SidebarIconButton>
             </div>
             <SidebarSearchBar
