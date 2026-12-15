@@ -13,6 +13,7 @@ import { join } from "node:path";
 import type { Torrent } from "../torrent/types.ts";
 import type { Peer } from "../tracker/types.ts";
 import { startFakePeer, type FakePeer } from "../testing/fakePeer.ts";
+import { writePiece } from "../storage/writePiece.ts";
 import { getStream, startStream, type StartStreamOptions } from "./streamManager.ts";
 
 const sha1 = (data: Buffer): Buffer => createHash("sha1").update(data).digest();
@@ -179,5 +180,64 @@ describe("streamManager / les échecs", () => {
   it("numéro de fichier invalide : lance une erreur et n'enregistre rien", LIMIT, () => {
     assert.throws(() => startStream(options([], { fileIndex: 9 })), /file 9 does not exist/);
     assert.equal(getStream(id), undefined);
+  });
+});
+
+// Reprise : après un redémarrage du serveur, les pièces déjà sur le disque ne sont pas retéléchargées.
+const piece = (index: number): Buffer => DATA.subarray(index * PIECE_LENGTH, (index + 1) * PIECE_LENGTH);
+const writeOnDisk = async (indexes: number[]): Promise<void> => {
+  for (const index of indexes) await writePiece(dir, TORRENT, index, piece(index));
+};
+
+describe("streamManager / reprise depuis le disque", () => {
+  it("film déjà entier sur le disque : aucun peer contacté, toutes les pièces dans le suivi", LIMIT, async () => {
+    await writeOnDisk([1, 2, 3]);
+    const good = await fake();
+    let searches: number = 0;
+    const findPeers = async (): Promise<Peer[]> => {
+      searches++;
+      return [good.peer];
+    };
+    const stream = startStream(options([], { findPeers }));
+    await stream.download;
+    assert.equal(searches, 0);
+    assert.equal(good.connections, 0);
+    assert.ok([1, 2, 3].every((index) => stream.tracker.has(index)));
+  });
+
+  it("film en partie sur le disque : seules les pièces manquantes sont demandées", LIMIT, async () => {
+    await writeOnDisk([1, 3]);
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    await stream.download;
+    assert.deepEqual(good.requestedPieces, [2]);
+    assert.ok([1, 2, 3].every((index) => stream.tracker.has(index)));
+  });
+
+  it("les pièces du disque sont disponibles tout de suite, même si les peers n'arrivent jamais", LIMIT, async () => {
+    await writeOnDisk([1, 3]);
+    const never = (): Promise<Peer[]> => new Promise<Peer[]>(() => {});
+    const stream = startStream(options([], { findPeers: never }));
+    await stream.tracker.waitFor(1);
+    await stream.tracker.waitFor(3);
+    assert.equal(stream.tracker.has(2), false);
+  });
+
+  it("une pièce abîmée sur le disque (mauvais SHA-1) est retéléchargée", LIMIT, async () => {
+    await writeOnDisk([1, 3]);
+    await writePiece(dir, TORRENT, 2, Buffer.alloc(PIECE_LENGTH, "x"));
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    await stream.download;
+    assert.deepEqual(good.requestedPieces, [2]);
+    const movie = await readFile(join(dir, "film/movie.mp4"));
+    assert.deepEqual(movie, DATA.subarray(20, 60));
+  });
+
+  it("une pièce du disque hors du fichier choisi n'entre pas dans le suivi", LIMIT, async () => {
+    await writeOnDisk([0, 1, 2, 3]);
+    const stream = startStream(options([]));
+    await stream.download;
+    assert.equal(stream.tracker.has(0), false);
   });
 });

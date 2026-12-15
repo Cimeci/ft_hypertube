@@ -4,6 +4,7 @@ import { type PieceTracker, createPieceTracker } from "./pieceTracker.ts";
 import { piecesForFile } from "../pieces/piece.ts";
 import { downloadTorrent } from "../client/downloadTorrent.ts";
 import { getPeers } from "../tracker/getPeers.ts";
+import { findCompletePieces } from "../storage/findCompletePieces.ts";
 
 const OUR_PORT = 6881;
 
@@ -44,8 +45,18 @@ export function startStream(options: StartStreamOptions): Stream {
     const findPeers = options.findPeers ?? ((torrent: Torrent, peerId: Buffer) => getPeers(torrent, peerId, OUR_PORT));
 
     async function runDownload(): Promise<void> {
+        const completePieces: number[] = await findCompletePieces(dir, torrent, pieces);
+
+        for (const completePiece of completePieces) {
+            tracker.markDone(completePiece);
+        }
+
+        const missing: number[] = pieces.filter((index) => !completePieces.includes(index));
+
+        if (missing.length === 0)
+            return;
         const peers = await findPeers(torrent, peerId);
-        await downloadTorrent(torrent, peers, dir, { peerId, pieces, onPiece: (index) => {tracker.markDone(index)}})
+        await downloadTorrent(torrent, peers, dir, { peerId, pieces: missing, onPiece: (index) => {tracker.markDone(index)}})
     }
 
     const download = runDownload();
