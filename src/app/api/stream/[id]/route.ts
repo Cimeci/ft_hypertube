@@ -3,6 +3,7 @@ import { parseTorrent } from "@/lib/bittorrent/torrent/parser.ts";
 import type { Torrent } from "@/lib/bittorrent/torrent/types.ts";
 import { getStream, startStream, type Stream } from "@/lib/bittorrent/stream/streamManager.ts";
 import { createStreamResponse } from "@/lib/bittorrent/stream/streamResponse.ts";
+import { chooseVideoFile } from "@/lib/bittorrent/torrent/chooseVideoFile.ts";
 
 const PEER_ID_PREFIX = "-HT0001-";
 const DOWNLOAD_DIR = "downloads";
@@ -10,7 +11,6 @@ const DOWNLOAD_DIR = "downloads";
 const peerId: Buffer = Buffer.from(PEER_ID_PREFIX + randomBytes(6).toString("hex"));
 
 const ID_PATTERN: RegExp = /^[\w.-]+$/;
-const VIDEO_FILE = 10; // temporairement pour le test
 const ARCHIVE_DOWNLOAD_URL = "https://archive.org/download/";
 const TORRENT_SUFFIX = "_archive.torrent";
 
@@ -37,10 +37,13 @@ export async function GET(request: Request, context: RouteContext<"/api/stream/[
     let stream: Stream | undefined = getStream(id);
 
     if (!stream) {
-        const torrent = await fetchTorrent(id);
+        const torrent: Torrent | undefined = await fetchTorrent(id);
         if (!torrent)
             return new Response(null, { status: 404 });
-        stream = startStream({id, torrent, fileIndex: VIDEO_FILE, dir: DOWNLOAD_DIR, peerId});
+        const fileIndex: number | undefined = chooseVideoFile(torrent);
+        if (fileIndex === undefined)
+            return new Response(null, { status: 404 });
+        stream = startStream({id, torrent, fileIndex: fileIndex, dir: DOWNLOAD_DIR, peerId});
     }
 
     return createStreamResponse(stream, request.headers.get("range"), request.signal);
