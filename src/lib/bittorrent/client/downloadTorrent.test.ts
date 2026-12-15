@@ -233,6 +233,53 @@ describe("downloadTorrent / option pieces (seulement certaines pièces)", () => 
   });
 });
 
+// startFrom : la pièce dont le lecteur a besoin MAINTENANT (après un saut dans la vidéo).
+// On télécharge à partir d'elle, puis on revient au début pour le reste.
+describe("downloadTorrent / option startFrom (sauter dans la vidéo)", () => {
+  it("startFrom 2 : demande 2, 3, 4, puis revient à 0, 1", LIMIT, async () => {
+    const good = await fake(ALL);
+    await downloadTorrent(MOVIE, [good.peer], dir, options({ maxPeers: 1, startFrom: () => 2 }));
+    assert.deepEqual(good.requestedPieces, [2, 3, 4, 0, 1]);
+    assert.deepEqual(await movieOnDisk(), MOVIE_DATA);
+  });
+
+  it("startFrom change pendant le téléchargement (saut après la pièce 0) : la suite part de la pièce 3", LIMIT, async () => {
+    const good = await fake(ALL);
+    let from: number = 0;
+    const onPiece = (index: number): void => {
+      if (index === 0) from = 3;
+    };
+    await downloadTorrent(MOVIE, [good.peer], dir, options({ maxPeers: 1, startFrom: () => from, onPiece }));
+    assert.deepEqual(good.requestedPieces, [0, 3, 4, 1, 2]);
+  });
+
+  it("le peer n'a pas la pièce de départ : il prend la suivante qu'il possède", LIMIT, async () => {
+    const good = await fake([0, 1, 3, 4]);
+    const other = await fake([2]);
+    await downloadTorrent(MOVIE, [good.peer, other.peer], dir, options({ maxPeers: 1, startFrom: () => 2 }));
+    assert.deepEqual(good.requestedPieces, [3, 4, 0, 1]);
+    assert.deepEqual(other.requestedPieces, [2]);
+  });
+
+  it("avec l'option pieces : startFrom 2 et pieces [1, 3, 4] -> 3, 4, puis 1", LIMIT, async () => {
+    const good = await fake(ALL);
+    await downloadTorrent(MOVIE, [good.peer], dir, options({ maxPeers: 1, pieces: [1, 3, 4], startFrom: () => 2 }));
+    assert.deepEqual(good.requestedPieces, [3, 4, 1]);
+  });
+
+  it("startFrom après toutes les pièces restantes : on reprend simplement au début", LIMIT, async () => {
+    const good = await fake(ALL);
+    await downloadTorrent(MOVIE, [good.peer], dir, options({ maxPeers: 1, pieces: [0, 1], startFrom: () => 4 }));
+    assert.deepEqual(good.requestedPieces, [0, 1]);
+  });
+
+  it("sans startFrom : rien ne change, 0, 1, 2, 3, 4", LIMIT, async () => {
+    const good = await fake(ALL);
+    await downloadTorrent(MOVIE, [good.peer], dir, options({ maxPeers: 1 }));
+    assert.deepEqual(good.requestedPieces, ALL);
+  });
+});
+
 describe("downloadTorrent / onPeerError (savoir pourquoi un peer échoue)", () => {
   it("peer injoignable : onPeerError reçoit ce peer et une erreur de connexion", LIMIT, async () => {
     const dead = await deadPeer();

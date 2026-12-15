@@ -16,6 +16,7 @@ export interface DownloadOptions {
     onPiece?: (index: number) => void;
     pieces?: number[];
     onPeerError?: (peer: Peer, error: Error) => void;
+    startFrom?: () => number;
 }
 
 export async function downloadTorrent(
@@ -38,8 +39,12 @@ export async function downloadTorrent(
 
     const work = async (session: PeerSession): Promise<void> => {
         while (queue.length > 0) {
-            const position: number = queue.findIndex((index) => hasPiece(session.bitfield, index));
-            if (position === -1) break;
+            const startPiece = options.startFrom?.() ?? 0;
+            let position: number = queue.findIndex((index) => hasPiece(session.bitfield, index) && index >= startPiece);
+            if (position === -1)
+                position = queue.findIndex((index) => hasPiece(session.bitfield, index));
+            if (position === -1)
+                break;
 
             const [index] = queue.splice(position, 1);
 
