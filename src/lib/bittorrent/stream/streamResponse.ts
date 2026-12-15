@@ -30,6 +30,7 @@ export function createStreamResponse(stream: Stream, rangeHeader: string | null,
     const range: RangeResult = parseRange(rangeHeader, size);
 
     function getFlux(start: number, end: number): ReadableStream<Uint8Array> {
+        stream.seek(start);
         const chunks = readFileRange(stream.dir, stream.torrent, stream.fileIndex, start, end, stream.tracker, signal);
 
         const flux: ReadableStream<Uint8Array> = new ReadableStream({

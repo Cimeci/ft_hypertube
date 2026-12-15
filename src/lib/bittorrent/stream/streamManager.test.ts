@@ -241,3 +241,62 @@ describe("streamManager / reprise depuis le disque", () => {
     assert.equal(stream.tracker.has(0), false);
   });
 });
+
+// seek : le lecteur saute dans la vidéo. L'octet est compté dans le fichier choisi (movie.mp4 commence à l'octet 20
+// du torrent) : seek(28) -> octet 48 du torrent -> pièce 3.
+describe("streamManager / sauter dans la vidéo (seek)", () => {
+  // findPeers qui attend notre feu vert : on peut appeler seek AVANT que le téléchargement commence
+  const gate = (peers: Peer[]): { findPeers: () => Promise<Peer[]>; open: () => void } => {
+    let open: () => void = () => {};
+    const ready: Promise<void> = new Promise<void>((resolve) => { open = resolve; });
+    return { findPeers: async () => { await ready; return peers; }, open };
+  };
+
+  it("le film a une fonction seek", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    assert.equal(typeof stream.seek, "function");
+    await stream.download;
+  });
+
+  it("seek(28) avant le téléchargement : la pièce 3 d'abord, puis 1 et 2", LIMIT, async () => {
+    const good = await fake();
+    const { findPeers, open } = gate([good.peer]);
+    const stream = startStream(options([], { findPeers }));
+    stream.seek(28);
+    open();
+    await stream.download;
+    assert.deepEqual(good.requestedPieces, [3, 1, 2]);
+  });
+
+  it("seek(0) : le début du fichier, donc l'ordre normal 1, 2, 3", LIMIT, async () => {
+    const good = await fake();
+    const { findPeers, open } = gate([good.peer]);
+    const stream = startStream(options([], { findPeers }));
+    stream.seek(0);
+    open();
+    await stream.download;
+    assert.deepEqual(good.requestedPieces, [1, 2, 3]);
+  });
+
+  it("seek(12) : octet 32 du torrent, la pièce 2 d'abord", LIMIT, async () => {
+    const good = await fake();
+    const { findPeers, open } = gate([good.peer]);
+    const stream = startStream(options([], { findPeers }));
+    stream.seek(12);
+    open();
+    await stream.download;
+    assert.deepEqual(good.requestedPieces, [2, 3, 1]);
+  });
+
+  it("le dernier seek gagne (le lecteur a sauté deux fois)", LIMIT, async () => {
+    const good = await fake();
+    const { findPeers, open } = gate([good.peer]);
+    const stream = startStream(options([], { findPeers }));
+    stream.seek(28);
+    stream.seek(12);
+    open();
+    await stream.download;
+    assert.deepEqual(good.requestedPieces, [2, 3, 1]);
+  });
+});

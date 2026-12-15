@@ -38,10 +38,20 @@ const LIMIT = { timeout: 2000 };
 
 let dir: string;
 let stream: Stream;
+// Les octets passés à stream.seek (où le lecteur veut lire)
+let seeks: number[];
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), "bt-response-"));
-  stream = { torrent: TORRENT, fileIndex: 1, dir, tracker: createPieceTracker(), download: Promise.resolve() };
+  seeks = [];
+  stream = {
+    torrent: TORRENT,
+    fileIndex: 1,
+    dir,
+    tracker: createPieceTracker(),
+    download: Promise.resolve(),
+    seek: (byte: number) => { seeks.push(byte); },
+  };
 });
 
 afterEach(async () => {
@@ -144,6 +154,29 @@ describe("createStreamResponse / le lecteur arrête de lire", () => {
     const first = await reader.read();
     assert.deepEqual(Buffer.from(first.value!), MOVIE_DATA.subarray(0, 12));
     await reader.cancel();
+  });
+});
+
+// Le lecteur saute dans la vidéo = une nouvelle requête Range : le téléchargement doit partir de là
+describe("createStreamResponse / prévenir le téléchargement (seek)", () => {
+  it("bytes=28- : seek(28)", LIMIT, () => {
+    createStreamResponse(stream, "bytes=28-");
+    assert.deepEqual(seeks, [28]);
+  });
+
+  it("bytes=-5 : seek(35), le début de la tranche demandée", LIMIT, () => {
+    createStreamResponse(stream, "bytes=-5");
+    assert.deepEqual(seeks, [35]);
+  });
+
+  it("sans Range : seek(0), le début du film", LIMIT, () => {
+    createStreamResponse(stream, null);
+    assert.deepEqual(seeks, [0]);
+  });
+
+  it("416 (après la fin) : pas de seek", LIMIT, () => {
+    createStreamResponse(stream, "bytes=1000-");
+    assert.deepEqual(seeks, []);
   });
 });
 

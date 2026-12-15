@@ -23,6 +23,7 @@ export interface Stream {
     dir: string;
     tracker: PieceTracker;
     download: Promise<void>;
+    seek: (octet: number) => (void);
 }
 
 const movies = new Map<string, Stream>();
@@ -42,6 +43,14 @@ export function startStream(options: StartStreamOptions): Stream {
 
     const tracker: PieceTracker = createPieceTracker();
 
+    let startPiece: number = pieces[0];
+
+    const seek = (byte: number): void => {
+        const fileStart: number = torrent.files[fileIndex].offset;
+        const torrentByte: number = fileStart + byte;
+        startPiece = Math.floor(torrentByte / torrent.pieceLength);
+    };
+
     const findPeers = options.findPeers ?? ((torrent: Torrent, peerId: Buffer) => getPeers(torrent, peerId, OUR_PORT));
 
     async function runDownload(): Promise<void> {
@@ -56,13 +65,13 @@ export function startStream(options: StartStreamOptions): Stream {
         if (missing.length === 0)
             return;
         const peers = await findPeers(torrent, peerId);
-        await downloadTorrent(torrent, peers, dir, { peerId, pieces: missing, onPiece: (index) => {tracker.markDone(index)}})
+        await downloadTorrent(torrent, peers, dir, { peerId, pieces: missing, onPiece: (index) => {tracker.markDone(index)}, startFrom: () => startPiece})
     }
 
     const download = runDownload();
     download.catch(() => {});
 
-    const stream: Stream = {torrent, fileIndex, dir, tracker, download};
+    const stream: Stream = {torrent, fileIndex, dir, tracker, download, seek};
     movies.set(id, stream);
     return stream;
 }
