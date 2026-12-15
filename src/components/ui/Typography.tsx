@@ -14,6 +14,7 @@ export type TypographyVariant =
     | "accountsItemTitle"
     | "accountsItemUsername"
     | "sidebarItemText"
+    | "counterSmall"
 
 export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     href?: string;
@@ -31,6 +32,7 @@ export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     exit?: TargetAndTransition,
     transition?: Transition,
     skeleton?: boolean;
+    selectable?: boolean;
 }
 
 interface TypographyStyleProps extends CSSProperties {
@@ -77,10 +79,15 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
         component: "span",
         fontSize: "1.1rem",
         fontWeight: 400,
+    },
+    counterSmall: {
+        component: "span",
+        fontSize: "0.8rem",
+        fontWeight: 400,
     }
 }
 
-export function Typography(props: TypographyProps) {
+export function Typography({ selectable = true, ...props}: TypographyProps) {
     const computedStyle: TypographyStyleProps = {
         fontFamily: "var(--font-body)",
         margin: 0,
@@ -97,6 +104,10 @@ export function Typography(props: TypographyProps) {
         computedStyle.WebkitLineClamp = props.lineLimit;
         computedStyle.WebkitBoxOrient = "vertical";
         computedStyle.lineClamp = props.lineLimit;
+    }
+    if (!selectable) {
+        computedStyle.userSelect = "none";
+        computedStyle.WebkitUserSelect = "none";
     }
 
     const {component, ...style} = computedStyle;
