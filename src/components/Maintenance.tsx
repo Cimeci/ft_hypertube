@@ -15,10 +15,11 @@ export function Maintenance() {
             <Stack vAlign={"center"} gap={5}>
                 <Typography
                     variant={"title2"}
+                    align={"center"}
                 >
                     This page is currently under maintenance...
                 </Typography>
-                <Typography color={"textLightSecondary"}>
+                <Typography color={"textLightSecondary"} align={"center"}>
                     But we promise that we will make something better than before.
                 </Typography>
             </Stack>
