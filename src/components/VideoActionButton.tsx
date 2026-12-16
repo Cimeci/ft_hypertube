@@ -53,7 +53,7 @@ export function VideoActionButton({icon, counter, active, onClick}: VideoActionB
                 transition={{ type: "spring", stiffness: 600, damping: 18 }}
                 onClick={onClick}
             >
-                <AnimatePresence>
+                <AnimatePresence initial={false}>
                     {icon !== null && (
                         <MotionPapicons
                             key={"icon"}
