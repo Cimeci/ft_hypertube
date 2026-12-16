@@ -3,6 +3,7 @@ import type { TorrentFile } from "../torrent/types.ts";
 import { extname } from "node:path";
 import { parseRange, type RangeResult } from "./range.ts";
 import { readFileRange } from "./readFileRange.ts";
+import { convertToMp4 } from "./convertToMp4.ts"; 
 
 const ACCEPT_RANGES = "Accept-Ranges";
 const CONTENT_RANGE = "Content-Range";
@@ -17,6 +18,12 @@ const CONTENT_TYPES: Record<string, string> = {
 };
 
 const DEFAULT_CONTENT_TYPE = "application/octet-stream";
+const BROWSER_VIDEO: string[] = [".mp4", ".webm", ".m4v"];
+
+export function needsConversion(path: string): boolean {
+    const ext: string = extname(path).toLowerCase();
+    return !BROWSER_VIDEO.includes(ext);
+}
 
 export function contentTypeFor(path: string): string {
     const extension: string = extname(path).toLowerCase();
@@ -48,6 +55,15 @@ export function createStreamResponse(stream: Stream, rangeHeader: string | null,
         return flux;
     }
 
+    if (needsConversion(file.path)) {
+        stream.seek(0);
+        const chunks: AsyncGenerator<Buffer> = readFileRange(stream.dir, stream.torrent, stream.fileIndex, 0, size - 1, stream.tracker, signal);
+        return new Response(convertToMp4(chunks), {
+            status: 200,
+            headers: { [CONTENT_TYPE]: "video/mp4" }
+        });
+    }
+    
     if (range.kind === "unsatisfiable") {
         return new Response(null, {
             status: 416,
