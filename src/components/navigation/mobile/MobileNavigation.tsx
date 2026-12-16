@@ -1,11 +1,14 @@
 "use client";
 import {JSX, ReactNode} from "react";
 import {usePathname} from "next/navigation";
-import {useCanGoBack} from "@/components/navigation/NavigationProvider";
 import {
     MOBILE_VIDEO_NAVIGATION_SAFEAREA_TOP,
     MobileVideoNavigation
 } from "@/components/navigation/mobile/MobileVideoNavigation";
+import {
+    MOBILE_OTHER_NAVIGATION_SAFEAREA_TOP,
+    MobileOtherNavigation
+} from "@/components/navigation/mobile/MobileOtherNavigation";
 
 export interface MobileNavigationProps {
     children: ReactNode;
@@ -13,7 +16,6 @@ export interface MobileNavigationProps {
 
 export function MobileNavigation({ children }: MobileNavigationProps): JSX.Element {
     const path = usePathname();
-    const canGoBack = useCanGoBack();
 
     if (path === "/popular" || path === "/following") {
         return (
@@ -29,11 +31,12 @@ export function MobileNavigation({ children }: MobileNavigationProps): JSX.Eleme
     }
 
     return (
-        <div className={"app"}>
-            <nav>
-                <p>{canGoBack ? "CAN GO BACK" : "STAY HERE"}</p>
-                <p>Other Page</p>
-            </nav>
+        <div
+            style={{
+                paddingTop: MOBILE_OTHER_NAVIGATION_SAFEAREA_TOP,
+            }}
+        >
+            <MobileOtherNavigation />
             {children}
         </div>
     )
