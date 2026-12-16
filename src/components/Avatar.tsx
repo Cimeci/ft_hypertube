@@ -8,9 +8,10 @@ export interface AvatarProps {
     src: string | null;
     alt: string | null;
     size?: number;
+    interactive?: boolean;
 }
 
-export function Avatar({ src, alt, ...props }: AvatarProps) {
+export function Avatar({ src, alt, interactive = true, ...props }: AvatarProps) {
     const size = props.size ?? 28;
 
     const [imageBlob, setImageBlob] = useState<string | null>(null);
@@ -34,8 +35,10 @@ export function Avatar({ src, alt, ...props }: AvatarProps) {
             .catch(() => setError(true));
     }, [fetchImage, src]);
 
+    const Container = interactive ? motion.button : motion.div;
+
     return (
-        <motion.button
+        <Container
             style={{
                 width: size,
                 height: size,
@@ -50,19 +53,19 @@ export function Avatar({ src, alt, ...props }: AvatarProps) {
                 justifyContent: "center",
                 border: "none",
             }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 800, damping: 17 }}
+            whileTap={interactive ? { scale: 0.95 } : undefined}
+            transition={interactive ? { type: "spring", stiffness: 800, damping: 17 } : undefined}
             disabled={!error}
-            onClick={() => {
+            onClick={interactive ? () => {
                 setError(false);
                 if (imageBlob) URL.revokeObjectURL(imageBlob);
                 setImageBlob(null);
                 fetchImage()
                     .then(setImageBlob)
                     .catch(() => setError(true));
-            }}
+            } : undefined}
         >
-            <AnimatePresence mode={"wait"}>
+            <AnimatePresence mode={"wait"} initial={false}>
                 {imageBlob && !error && (
                     <motion.img
                         key="image"
@@ -101,6 +104,6 @@ export function Avatar({ src, alt, ...props }: AvatarProps) {
                     </motion.div>
                 )}
             </AnimatePresence>
-        </motion.button>
+        </Container>
     )
 }
