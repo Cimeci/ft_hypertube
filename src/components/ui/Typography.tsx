@@ -33,6 +33,7 @@ export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     transition?: Transition,
     skeleton?: boolean;
     selectable?: boolean;
+    align?: TypographyStyleProps["textAlign"];
 }
 
 interface TypographyStyleProps extends CSSProperties {
@@ -109,6 +110,7 @@ export function Typography({ selectable = true, ...props}: TypographyProps) {
         computedStyle.userSelect = "none";
         computedStyle.WebkitUserSelect = "none";
     }
+    if (props.align) computedStyle.textAlign = props.align;
 
     const {component, ...style} = computedStyle;
     const Component = motion[component];
