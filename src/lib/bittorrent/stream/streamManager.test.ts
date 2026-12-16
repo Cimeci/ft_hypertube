@@ -14,7 +14,7 @@ import type { Torrent } from "../torrent/types.ts";
 import type { Peer } from "../tracker/types.ts";
 import { startFakePeer, type FakePeer } from "../testing/fakePeer.ts";
 import { writePiece } from "../storage/writePiece.ts";
-import { getStream, startStream, type StartStreamOptions } from "./streamManager.ts";
+import { forgetStream, getStream, startStream, type StartStreamOptions } from "./streamManager.ts";
 
 const sha1 = (data: Buffer): Buffer => createHash("sha1").update(data).digest();
 
@@ -340,5 +340,22 @@ describe("streamManager / relancer après un échec", () => {
     const stream = startStream(options([good.peer]));
     await stream.download;
     assert.equal(getStream(id), stream);
+  });
+});
+
+describe("streamManager / oublier un film (son dossier a été effacé)", () => {
+  it("après forgetStream, getStream ne le trouve plus et startStream le relance", LIMIT, async () => {
+    const good = await fake();
+    const first = startStream(options([good.peer]));
+    await first.download;
+    forgetStream(id);
+    assert.equal(getStream(id), undefined);
+    const second = startStream(options([good.peer]));
+    assert.notEqual(second, first);
+    await second.download;
+  });
+
+  it("oublier un id inconnu ne fait rien", () => {
+    assert.doesNotThrow(() => forgetStream("jamais-vu"));
   });
 });

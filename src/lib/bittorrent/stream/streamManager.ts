@@ -26,10 +26,16 @@ export interface Stream {
     seek: (octet: number) => (void);
 }
 
-const movies = new Map<string, Stream>();
+// Shared through globalThis: Next can load this module twice (route and instrumentation)
+const shared = globalThis as typeof globalThis & { hypertubeMovies?: Map<string, Stream> };
+const movies: Map<string, Stream> = shared.hypertubeMovies ??= new Map();
 
 export function getStream(id: string): Stream | undefined {
     return movies.get(id);
+}
+
+export function forgetStream(id: string): void {
+    movies.delete(id);
 }
 
 export function startStream(options: StartStreamOptions): Stream {
