@@ -300,3 +300,45 @@ describe("streamManager / sauter dans la vidéo (seek)", () => {
     assert.deepEqual(good.requestedPieces, [2, 3, 1]);
   });
 });
+
+// Un téléchargement qui échoue (plus aucun peer, tracker muet) ne doit pas bloquer le film pour toujours :
+// le film est oublié, et la requête suivante relance tout (nouveaux peers, reprise depuis le disque).
+describe("streamManager / relancer après un échec", () => {
+  it("download échoue : le film est oublié (getStream ne le trouve plus)", LIMIT, async () => {
+    const stream = startStream(options([]));
+    await assert.rejects(stream.download);
+    assert.equal(getStream(id), undefined);
+  });
+
+  it("après un échec, startStream avec le même id relance un nouveau téléchargement", LIMIT, async () => {
+    const good = await fake();
+    let searches: number = 0;
+    const findPeers = async (): Promise<Peer[]> => {
+      searches++;
+      return searches === 1 ? [] : [good.peer];
+    };
+    const first = startStream(options([], { findPeers }));
+    await assert.rejects(first.download);
+    const second = startStream(options([], { findPeers }));
+    assert.notEqual(second, first);
+    await second.download;
+    assert.equal(searches, 2);
+  });
+
+  it("la relance reprend depuis le disque : seules les pièces encore manquantes sont demandées", LIMIT, async () => {
+    const half = await fake([1, 2]);
+    const first = startStream(options([half.peer]));
+    await assert.rejects(first.download, /download incomplete/);
+    const good = await fake();
+    const second = startStream(options([good.peer]));
+    await second.download;
+    assert.deepEqual(good.requestedPieces, [3]);
+  });
+
+  it("download réussi : le film reste connu", LIMIT, async () => {
+    const good = await fake();
+    const stream = startStream(options([good.peer]));
+    await stream.download;
+    assert.equal(getStream(id), stream);
+  });
+});

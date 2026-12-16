@@ -69,7 +69,7 @@ export function startStream(options: StartStreamOptions): Stream {
     }
 
     const download = runDownload();
-    download.catch(() => {});
+    download.catch(() => {movies.delete(options.id);});
 
     const stream: Stream = {torrent, fileIndex, dir, tracker, download, seek};
     movies.set(id, stream);
