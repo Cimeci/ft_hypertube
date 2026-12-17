@@ -6,7 +6,7 @@ import { writePiece } from "../storage/writePiece.ts";
 import { downloadPiece } from "./downloadPiece.ts";
 import { openSession } from "./openSession.ts";
 
-const DEFAULT_MAX_PEERS = 5;
+const DEFAULT_MAX_PEERS: number = 5;
 
 export interface DownloadOptions {
     peerId: Buffer;
@@ -39,14 +39,14 @@ export async function downloadTorrent(
 
     const work = async (session: PeerSession): Promise<void> => {
         while (queue.length > 0) {
-            const startPiece = options.startFrom?.() ?? 0;
+            const startPiece: number = options.startFrom?.() ?? 0;
             let position: number = queue.findIndex((index) => hasPiece(session.bitfield, index) && index >= startPiece);
             if (position === -1)
                 position = queue.findIndex((index) => hasPiece(session.bitfield, index));
             if (position === -1)
                 break;
 
-            const [index] = queue.splice(position, 1);
+            const [index]: number[] = queue.splice(position, 1);
 
             try {
                 const data: Buffer = await downloadPiece(session, torrent, index, options.pieceTimeoutMs);

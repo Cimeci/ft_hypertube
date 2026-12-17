@@ -1,11 +1,12 @@
 import type { PeerSession } from "./types.ts";
 import type { Torrent } from "../torrent/types.ts";
 import type { Peer } from "../tracker/types.ts";
+import type { Message, PeerConnection } from "../peer/types.ts";
 import { connectToPeer } from "../peer/connection.ts";
 import { parseMessage, splitMessages } from "../peer/messages.ts";
 import { applyMessage } from "./session.ts";
 
-const BITFIELD_TIMEOUT_MS = 5_000;
+const BITFIELD_TIMEOUT_MS: number = 5_000;
 
 export async function openSession(
     peer: Peer,
@@ -13,7 +14,7 @@ export async function openSession(
     peerId: Buffer,
     timeoutMs = BITFIELD_TIMEOUT_MS,
 ): Promise<PeerSession> {
-    const { socket, leftover } = await connectToPeer(peer, { infoHash: torrent.infoHash, peerId });
+    const { socket, leftover }: PeerConnection = await connectToPeer(peer, { infoHash: torrent.infoHash, peerId });
 
     const session: PeerSession = {
         socket: socket,
@@ -27,14 +28,14 @@ export async function openSession(
         const where: string = `peer ${peer.ip}:${peer.port}:`;
         let bitfieldSeen: boolean = false;
 
-        const onData = (chunk: Buffer) => {
+        const onData = (chunk: Buffer): void => {
             try {
-                const data = Buffer.concat([session.pending, chunk]);
-                const { messages, rest } = splitMessages(data);
+                const data: Buffer = Buffer.concat([session.pending, chunk]);
+                const { messages, rest }: { messages: Buffer[]; rest: Buffer } = splitMessages(data);
                 session.pending = rest;
 
                 for (const message of messages) {
-                    const parsed = parseMessage(message);
+                    const parsed: Message = parseMessage(message);
                     applyMessage(session, parsed);
                     if (parsed.type === "bitfield" || parsed.type === "have")
                         bitfieldSeen = true;
@@ -49,11 +50,11 @@ export async function openSession(
             }
         };
 
-        const onTimeout = () => { fail(new Error(`${where} no bitfield received`)) };
-        const onError   = (err: Error) => { fail(new Error(`${where} ${err.message}`)) };
-        const onClose   = () => { fail(new Error(`${where} connection closed before bitfield`)) };
+        const onTimeout = (): void => { fail(new Error(`${where} no bitfield received`)) };
+        const onError   = (err: Error): void => { fail(new Error(`${where} ${err.message}`)) };
+        const onClose   = (): void => { fail(new Error(`${where} connection closed before bitfield`)) };
 
-        const cleanup = () => {
+        const cleanup = (): void => {
             socket.off("timeout", onTimeout);
             socket.off("error", onError);
             socket.off("close", onClose);
@@ -61,10 +62,10 @@ export async function openSession(
             socket.setTimeout(0);
         };
 
-        const fail = (err: Error) => {
+        const fail = (err: Error): void => {
             cleanup();
             socket.destroy();
-            reject(err)
+            reject(err);
         };
 
         socket.setTimeout(timeoutMs);

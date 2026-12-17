@@ -6,7 +6,7 @@ import { downloadTorrent } from "../client/downloadTorrent.ts";
 import { getPeers } from "../tracker/getPeers.ts";
 import { findCompletePieces } from "../storage/findCompletePieces.ts";
 
-const OUR_PORT = 6881;
+const OUR_PORT: number = 6881;
 
 export interface StartStreamOptions {
     id: string;
@@ -27,7 +27,7 @@ export interface Stream {
 }
 
 // Shared through globalThis: Next can load this module twice (route and instrumentation)
-const shared = globalThis as typeof globalThis & { hypertubeMovies?: Map<string, Stream> };
+const shared: typeof globalThis & { hypertubeMovies?: Map<string, Stream> } = globalThis as typeof globalThis & { hypertubeMovies?: Map<string, Stream> };
 const movies: Map<string, Stream> = shared.hypertubeMovies ??= new Map();
 
 export function getStream(id: string): Stream | undefined {
@@ -39,12 +39,12 @@ export function forgetStream(id: string): void {
 }
 
 export function startStream(options: StartStreamOptions): Stream {
-    const movie = movies.get(options.id);
+    const movie: Stream | undefined = movies.get(options.id);
     if (movie)
         return movie;
 
-    const { torrent, fileIndex, dir, peerId, id } = options;
-    
+    const { torrent, fileIndex, dir, peerId, id }: StartStreamOptions = options;
+
     const pieces: number[] = piecesForFile(torrent, fileIndex);
 
     const tracker: PieceTracker = createPieceTracker();
@@ -57,7 +57,7 @@ export function startStream(options: StartStreamOptions): Stream {
         startPiece = Math.floor(torrentByte / torrent.pieceLength);
     };
 
-    const findPeers = options.findPeers ?? ((torrent: Torrent, peerId: Buffer) => getPeers(torrent, peerId, OUR_PORT));
+    const findPeers: (torrent: Torrent, peerId: Buffer) => Promise<Peer[]> = options.findPeers ?? ((torrent: Torrent, peerId: Buffer) => getPeers(torrent, peerId, OUR_PORT));
 
     async function runDownload(): Promise<void> {
         const completePieces: number[] = await findCompletePieces(dir, torrent, pieces);
@@ -70,11 +70,11 @@ export function startStream(options: StartStreamOptions): Stream {
 
         if (missing.length === 0)
             return;
-        const peers = await findPeers(torrent, peerId);
+        const peers: Peer[] = await findPeers(torrent, peerId);
         await downloadTorrent(torrent, peers, dir, { peerId, pieces: missing, onPiece: (index) => {tracker.markDone(index)}, startFrom: () => startPiece})
     }
 
-    const download = runDownload();
+    const download: Promise<void> = runDownload();
     download.catch(() => {movies.delete(options.id);});
 
     const stream: Stream = {torrent, fileIndex, dir, tracker, download, seek};

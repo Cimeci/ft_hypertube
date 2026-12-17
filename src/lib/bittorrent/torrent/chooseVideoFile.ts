@@ -6,7 +6,7 @@ const OTHER_VIDEO: string[] = [".mkv", ".avi", ".mov", ".ogv", ".mpg", ".mpeg", 
 
 function getIndexBigFile(files: TorrentFile[], extensions: string[]): number | undefined {
     let best: number | undefined = undefined;
-    for (let i = 0; i < files.length; i++) {
+    for (let i: number = 0; i < files.length; i++) {
         const file: TorrentFile = files[i];
         const ext: string = extname(file.path).toLowerCase();
 

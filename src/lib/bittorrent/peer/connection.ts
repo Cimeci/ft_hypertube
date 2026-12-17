@@ -1,24 +1,24 @@
 import type { Handshake, PeerConnection } from "./types.ts"
 import type { Peer } from "../tracker/types.ts"
-import { connect } from "node:net"
+import { connect, type Socket } from "node:net"
 import { buildHandshake, parseHandshake, HANDSHAKE_LENGTH } from "./handshake.ts"
 
-const HANDSHAKE_TIMEOUT_MS = 10_000;
+const HANDSHAKE_TIMEOUT_MS: number = 10_000;
 
 export function connectToPeer(peer: Peer, handshake: Handshake): Promise<PeerConnection> {
     return new Promise((resolve, reject) => {
-        const socket = connect(peer.port, peer.ip);
-        let received= Buffer.alloc(0);
+        const socket: Socket = connect(peer.port, peer.ip);
+        let received: Buffer = Buffer.alloc(0);
 
-        const onConnect = () => {
-            socket.write(buildHandshake(handshake))
+        const onConnect = (): void => {
+            socket.write(buildHandshake(handshake));
         };
-        const onData = (chunk: Buffer) => {
+        const onData = (chunk: Buffer): void => {
             received = Buffer.concat([received, chunk]);
             if (received.length < HANDSHAKE_LENGTH)
                 return;
             try {
-                const parsed = parseHandshake(received);
+                const parsed: Handshake = parseHandshake(received);
                 if (!parsed.infoHash.equals(handshake.infoHash))
                     throw new Error(`peer ${peer.ip}:${peer.port}: info hash mismatch`);
             }  catch(err) {
@@ -29,19 +29,19 @@ export function connectToPeer(peer: Peer, handshake: Handshake): Promise<PeerCon
             resolve({socket, leftover: received.subarray(HANDSHAKE_LENGTH)});
         }
 
-        const onTimeout = () => {
-            fail(new Error(`peer ${peer.ip}:${peer.port}: handshake timed out`))
+        const onTimeout = (): void => {
+            fail(new Error(`peer ${peer.ip}:${peer.port}: handshake timed out`));
         }
 
-        const onError = (err: Error) => {
+        const onError = (err: Error): void => {
             fail(err);
         }
 
-        const onClose = () => {
-            fail(new Error(`peer ${peer.ip}:${peer.port}: connection closed before handshake`))
+        const onClose = (): void => {
+            fail(new Error(`peer ${peer.ip}:${peer.port}: connection closed before handshake`));
         }
 
-        const cleanup = () => {
+        const cleanup = (): void => {
             socket.off("timeout", onTimeout);
             socket.off("error", onError);
             socket.off("close", onClose);
@@ -50,10 +50,10 @@ export function connectToPeer(peer: Peer, handshake: Handshake): Promise<PeerCon
             socket.setTimeout(0);
         };
 
-        const fail = (err: Error) => {
+        const fail = (err: Error): void => {
             cleanup();
             socket.destroy();
-            reject(err)
+            reject(err);
         };
 
         socket.setTimeout(HANDSHAKE_TIMEOUT_MS);

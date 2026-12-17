@@ -43,5 +43,5 @@ node_modules/
 dist/
 .env
 
-# films téléchargés par scripts/download-torrent.ts
+# movies downloaded by the BitTorrent client
 /downloads/

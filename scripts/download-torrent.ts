@@ -1,6 +1,3 @@
-// Télécharge un .torrent pour de vrai, auprès des vrais peers, dans downloads/
-// Usage : npm run download:torrent -- <fichier.torrent> [numéro du fichier]
-//   sans numéro : tout le torrent ; avec un numéro : seulement ce fichier
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { parseTorrent } from "../src/lib/bittorrent/torrent/parser.ts";
@@ -10,11 +7,11 @@ import { piecesForFile } from "../src/lib/bittorrent/pieces/piece.ts";
 import type { Peer } from "../src/lib/bittorrent/tracker/types.ts";
 import type { Torrent } from "../src/lib/bittorrent/torrent/types.ts";
 
-const OUTPUT_DIR = "downloads";
-const OUR_PORT = 6881;
-const PEER_ID_PREFIX = "-HT0001-";
-const BYTES_PER_MB = 1024 * 1024;
-const MS_PER_SECOND = 1000;
+const OUTPUT_DIR: string = "downloads";
+const OUR_PORT: number = 6881;
+const PEER_ID_PREFIX: string = "-HT0001-";
+const BYTES_PER_MB: number = 1024 * 1024;
+const MS_PER_SECOND: number = 1000;
 
 const toMb = (bytes: number): string => (bytes / BYTES_PER_MB).toFixed(1);
 

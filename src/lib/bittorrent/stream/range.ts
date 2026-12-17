@@ -10,7 +10,7 @@ export function parseRange(header: string | null, size: number): RangeResult {
     const match: RegExpMatchArray | null | undefined = header?.trim().match(RANGE_PATTERN);
     if (!match)
         return { kind: "full" };
-    const [, rawStart, rawEnd ] = match;
+    const [, rawStart, rawEnd]: RegExpMatchArray = match;
 
     if (rawStart === "" && rawEnd === "")
             return { kind: "full" };

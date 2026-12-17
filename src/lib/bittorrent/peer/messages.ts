@@ -1,29 +1,29 @@
 import type { Message } from "./types.ts";
 
-const LENGTH_PREFIX = 4;
-const HAVE_LENGTH = 5;
-const PIECE_HEADER_LENGTH = 9;
+const LENGTH_PREFIX: number = 4;
+const HAVE_LENGTH: number = 5;
+const PIECE_HEADER_LENGTH: number = 9;
 
-const CHOKE = 0;
-const UNCHOKE = 1;
-const INTERESTED = 2;
-const NOT_INTERESTED = 3;
-const HAVE = 4;
-const BITFIELD = 5;
-const REQUEST = 6;
-const PIECE = 7;
+const CHOKE: number = 0;
+const UNCHOKE: number = 1;
+const INTERESTED: number = 2;
+const NOT_INTERESTED: number = 3;
+const HAVE: number = 4;
+const BITFIELD: number = 5;
+const REQUEST: number = 6;
+const PIECE: number = 7;
 
-const BEGIN_POSITION = 4;
-const LENGTH_POSITION = 8;
-const REQUEST_PAYLOAD_LENGTH = 12;
+const BEGIN_POSITION: number = 4;
+const LENGTH_POSITION: number = 8;
+const REQUEST_PAYLOAD_LENGTH: number = 12;
 
 
 export function splitMessages(data: Buffer): { messages: Buffer[]; rest: Buffer } {
-    let offset = 0;
+    let offset: number = 0;
     const messages: Buffer[] = [];
 
     while (data.length - offset >= LENGTH_PREFIX) {
-        const messageLength = data.readUInt32BE(offset)
+        const messageLength: number = data.readUInt32BE(offset);
         if (data.length - offset < LENGTH_PREFIX + messageLength)
             break;
         messages.push(data.subarray(offset + LENGTH_PREFIX, offset + LENGTH_PREFIX + messageLength));
@@ -35,7 +35,7 @@ export function splitMessages(data: Buffer): { messages: Buffer[]; rest: Buffer 
 export function parseMessage(message: Buffer): Message {
     if (message.length === 0)
         return { type: "keep-alive" }
-    const id = message[0];
+    const id: number = message[0];
 
     switch(id) {
         case CHOKE: return { type: "choke" };
@@ -45,16 +45,16 @@ export function parseMessage(message: Buffer): Message {
         case HAVE: {
             if (message.length !== HAVE_LENGTH)
                 throw new Error("peer: 'have' message must be 5 bytes");
-            const index = message.readUInt32BE(1);
+            const index: number = message.readUInt32BE(1);
             return { type: "have", index };
         }
         case BITFIELD: return { type: "bitfield", bitfield: message.subarray(1) }
         case PIECE: {
             if (message.length < PIECE_HEADER_LENGTH)
                 throw new Error("peer: 'piece' message too short");
-            const index = message.readUInt32BE(1);
-            const begin = message.readUInt32BE(5);
-            const block = message.subarray(9);
+            const index: number = message.readUInt32BE(1);
+            const begin: number = message.readUInt32BE(5);
+            const block: Buffer = message.subarray(9);
             return { type: "piece", index, begin, block };
         }
         default: return { type: "unknown", id };
@@ -62,7 +62,7 @@ export function parseMessage(message: Buffer): Message {
 }
 
 function buildMessage(id: number, payload: Buffer): Buffer {
-    const length = Buffer.alloc(LENGTH_PREFIX);
+    const length: Buffer = Buffer.alloc(LENGTH_PREFIX);
     length.writeUInt32BE(1 + payload.length, 0);
     return Buffer.concat([length, Buffer.from([id]), payload]);
 }
@@ -72,7 +72,7 @@ export function buildInterested(): Buffer {
 }
 
 export function buildRequest(index: number, begin: number, length: number): Buffer {
-    const payload = Buffer.alloc(REQUEST_PAYLOAD_LENGTH);
+    const payload: Buffer = Buffer.alloc(REQUEST_PAYLOAD_LENGTH);
     payload.writeUInt32BE(index, 0);
     payload.writeUInt32BE(begin, BEGIN_POSITION);
     payload.writeUInt32BE(length, LENGTH_POSITION);

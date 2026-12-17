@@ -8,13 +8,13 @@ import { chooseVideoFile } from "@/lib/bittorrent/torrent/chooseVideoFile.ts";
 import { markWatched } from "@/lib/bittorrent/storage/cleanupOldMovies.ts";
 import { DOWNLOAD_DIR } from "@/lib/bittorrent/storage/downloadDir.ts";
 
-const PEER_ID_PREFIX = "-HT0001-";
+const PEER_ID_PREFIX: string = "-HT0001-";
 
 const peerId: Buffer = Buffer.from(PEER_ID_PREFIX + randomBytes(6).toString("hex"));
 
 const ID_PATTERN: RegExp = /^\w[\w.-]*$/;
-const ARCHIVE_DOWNLOAD_URL = "https://archive.org/download/";
-const TORRENT_SUFFIX = "_archive.torrent";
+const ARCHIVE_DOWNLOAD_URL: string = "https://archive.org/download/";
+const TORRENT_SUFFIX: string = "_archive.torrent";
 
 function torrentUrl(id: string): string {
     return `${ARCHIVE_DOWNLOAD_URL}${id}/${id}${TORRENT_SUFFIX}`;
@@ -32,7 +32,7 @@ async function fetchTorrent(id: string): Promise<Torrent | undefined> {
 export async function GET(request: Request, context: RouteContext<"/api/stream/[id]">): Promise<Response> {
     const { id }: {id : string} = await context.params;
 
-    const match: boolean | null | undefined = ID_PATTERN.test(id);
+    const match: boolean = ID_PATTERN.test(id);
     if (!match)
         return new Response(null, { status: 400 });
 

@@ -9,8 +9,8 @@ async function runCleanup(): Promise<void> {
         const deleted: string[] = await cleanupOldMovies(DOWNLOAD_DIR, new Date(), MONTH_MS);
         for (const id of deleted)
             forgetStream(id);
-    } catch (error) {
-        console.error("cleanup of old movies failed", error);
+    } catch {
+        // A failed cleanup is retried the next day
     }
 }
 

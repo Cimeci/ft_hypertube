@@ -4,11 +4,9 @@ export interface PieceTracker {
     waitFor: (index: number, signal?: AbortSignal) => Promise<void>;
 }
 
-// Meeting point between the download (markDone) and the stream (waitFor)
 export function createPieceTracker(): PieceTracker {
-    const done = new Set<number>();
-    // For each piece, the callbacks of everyone waiting for it
-    const waiters = new Map<number, Array<() => void>>();
+    const done: Set<number> = new Set<number>();
+    const waiters: Map<number, Array<() => void>> = new Map<number, Array<() => void>>();
 
     const has = (index: number): boolean => done.has(index);
 
@@ -36,7 +34,6 @@ export function createPieceTracker(): PieceTracker {
                 resolve();
             };
 
-            // On abort, remove only our own callback from the list
             const onAbort = (): void => {
                 const remaining: Array<() => void> = (waiters.get(index) ?? []).filter((other) => other !== wake);
                 waiters.set(index, remaining);

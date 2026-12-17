@@ -3,12 +3,12 @@ import type { TorrentFile } from "../torrent/types.ts";
 import { extname } from "node:path";
 import { parseRange, type RangeResult } from "./range.ts";
 import { readFileRange } from "./readFileRange.ts";
-import { convertToMp4 } from "./convertToMp4.ts"; 
+import { convertToMp4 } from "./convertToMp4.ts";
 
-const ACCEPT_RANGES = "Accept-Ranges";
-const CONTENT_RANGE = "Content-Range";
-const CONTENT_LENGTH = "Content-Length";
-const CONTENT_TYPE = "Content-Type";
+const ACCEPT_RANGES: string = "Accept-Ranges";
+const CONTENT_RANGE: string = "Content-Range";
+const CONTENT_LENGTH: string = "Content-Length";
+const CONTENT_TYPE: string = "Content-Type";
 
 const CONTENT_TYPES: Record<string, string> = {
     ".mp4": "video/mp4",
@@ -17,7 +17,7 @@ const CONTENT_TYPES: Record<string, string> = {
     ".mkv": "video/x-matroska",
 };
 
-const DEFAULT_CONTENT_TYPE = "application/octet-stream";
+const DEFAULT_CONTENT_TYPE: string = "application/octet-stream";
 const BROWSER_VIDEO: string[] = [".mp4", ".webm", ".m4v"];
 
 export function needsConversion(path: string): boolean {
@@ -38,11 +38,11 @@ export function createStreamResponse(stream: Stream, rangeHeader: string | null,
 
     function getFlux(start: number, end: number): ReadableStream<Uint8Array> {
         stream.seek(start);
-        const chunks = readFileRange(stream.dir, stream.torrent, stream.fileIndex, start, end, stream.tracker, signal);
+        const chunks: AsyncGenerator<Buffer> = readFileRange(stream.dir, stream.torrent, stream.fileIndex, start, end, stream.tracker, signal);
 
         const flux: ReadableStream<Uint8Array> = new ReadableStream({
             async pull(controller) {
-                const nextPiece = await chunks.next();
+                const nextPiece: IteratorResult<Buffer> = await chunks.next();
                 if (nextPiece.done)
                     controller.close();
                 else
@@ -63,7 +63,7 @@ export function createStreamResponse(stream: Stream, rangeHeader: string | null,
             headers: { [CONTENT_TYPE]: "video/mp4" }
         });
     }
-    
+
     if (range.kind === "unsatisfiable") {
         return new Response(null, {
             status: 416,

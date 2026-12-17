@@ -10,7 +10,7 @@ export interface PeerConnection {
     leftover: Buffer;
 }
 
-export type Message = 
+export type Message =
     | { type: "keep-alive" }
     | { type: "choke" }
     | { type: "unchoke" }
