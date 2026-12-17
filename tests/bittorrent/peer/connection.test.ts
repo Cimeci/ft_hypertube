@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createServer, type Server, type Socket } from "node:net";
 import type { AddressInfo } from "node:net";
-import { connectToPeer } from "./connection.ts";
-import { buildHandshake } from "./handshake.ts";
+import { connectToPeer } from "../../../src/lib/bittorrent/peer/connection.ts";
+import { buildHandshake } from "../../../src/lib/bittorrent/peer/handshake.ts";
 
 // Vraie réponse de qBittorrent : 68 octets de handshake + 111 octets de bitfield
 const REAL_REPLY = readFileSync(new URL("../__fixtures__/peer-handshake-reply.bin", import.meta.url));

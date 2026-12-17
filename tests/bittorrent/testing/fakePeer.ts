@@ -6,11 +6,11 @@
 //   "close-on-request" : ferme la connexion dès qu'on lui demande un bloc
 //   "silent"           : handshake + bitfield, puis ne répond plus jamais (ni unchoke ni blocs)
 import { createServer, type AddressInfo, type Server, type Socket } from "node:net";
-import { buildHandshake } from "../peer/handshake.ts";
-import { splitMessages } from "../peer/messages.ts";
-import { setPiece } from "../pieces/bitfield.ts";
-import type { Torrent } from "../torrent/types.ts";
-import type { Peer } from "../tracker/types.ts";
+import { buildHandshake } from "../../../src/lib/bittorrent/peer/handshake.ts";
+import { splitMessages } from "../../../src/lib/bittorrent/peer/messages.ts";
+import { setPiece } from "../../../src/lib/bittorrent/pieces/bitfield.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import type { Peer } from "../../../src/lib/bittorrent/tracker/types.ts";
 
 export type FakePeerBehavior = "good" | "corrupt" | "close-on-request" | "silent";
 

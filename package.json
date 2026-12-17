@@ -12,7 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "test:bt": "node --test \"src/lib/bittorrent/**/*.test.ts\"",
+    "test:bt": "node --test \"tests/bittorrent/**/*.test.ts\"",
     "dump:torrent": "node scripts/dump-torrent.ts",
     "download:torrent": "node scripts/download-torrent.ts"
   },

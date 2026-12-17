@@ -1,13 +1,13 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/client/session.test.ts
+// Ce fichier seul : node --test tests/bittorrent/client/session.test.ts
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Socket } from "node:net";
-import { parseMessage, splitMessages } from "../peer/messages.ts";
-import { hasPiece } from "../pieces/bitfield.ts";
-import { applyMessage } from "./session.ts";
-import type { PeerSession } from "./types.ts";
+import { parseMessage, splitMessages } from "../../../src/lib/bittorrent/peer/messages.ts";
+import { hasPiece } from "../../../src/lib/bittorrent/pieces/bitfield.ts";
+import { applyMessage } from "../../../src/lib/bittorrent/client/session.ts";
+import type { PeerSession } from "../../../src/lib/bittorrent/client/types.ts";
 
 // Big Buck Bunny : 842 pièces → bitfield de 106 octets
 const BITFIELD_LENGTH = 106;

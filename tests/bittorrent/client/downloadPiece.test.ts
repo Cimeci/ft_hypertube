@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/client/downloadPiece.test.ts
+// Ce fichier seul : node --test tests/bittorrent/client/downloadPiece.test.ts
 //
 // On teste downloadPiece contre un faux peer TCP local. Par défaut, le faux peer :
 //   - envoie unchoke dès qu'on se connecte
@@ -10,12 +10,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { connect, createServer, type AddressInfo, type Server, type Socket } from "node:net";
-import { splitMessages } from "../peer/messages.ts";
-import { parseTorrent } from "../torrent/parser.ts";
-import type { Torrent } from "../torrent/types.ts";
-import { hasPiece } from "../pieces/bitfield.ts";
-import { downloadPiece } from "./downloadPiece.ts";
-import type { PeerSession } from "./types.ts";
+import { splitMessages } from "../../../src/lib/bittorrent/peer/messages.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { hasPiece } from "../../../src/lib/bittorrent/pieces/bitfield.ts";
+import { downloadPiece } from "../../../src/lib/bittorrent/client/downloadPiece.ts";
+import type { PeerSession } from "../../../src/lib/bittorrent/client/types.ts";
 
 const hex = (value: string) => Buffer.from(value.replaceAll(" ", ""), "hex");
 const sha1 = (data: Buffer) => createHash("sha1").update(data).digest();
@@ -322,7 +322,7 @@ describe("downloadPiece / la session après une pièce réussie", () => {
 
 describe("downloadPiece / les échecs (toujours avec l'adresse du peer)", () => {
   it("bloc corrompu : rejette la pièce et ferme la connexion", LIMIT, async () => {
-    onRequest = (peerSocket, request) =>
+    onRequest = (peerSocket) =>
       peerSocket.write(pieceMessage(0, 0, Buffer.from("Hello BitTorrenT")));
     const session = await openTestSession(HELLO);
     await assert.rejects(downloadPiece(session, HELLO, 0, WAIT_MS), /peer 127\.0\.0\.1:\d+: piece 0 failed hash check/);

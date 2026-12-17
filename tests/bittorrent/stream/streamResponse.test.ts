@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/stream/streamResponse.test.ts
+// Ce fichier seul : node --test tests/bittorrent/stream/streamResponse.test.ts
 //
 // createStreamResponse fabrique la réponse HTTP envoyée au <video> : le code (200, 206 ou 416),
 // les en-têtes, et le corps qui lit le fichier pièce par pièce. Pas de Next.js ici :
@@ -10,11 +10,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import type { Torrent } from "../torrent/types.ts";
-import { writePiece } from "../storage/writePiece.ts";
-import { createPieceTracker } from "./pieceTracker.ts";
-import type { Stream } from "./streamManager.ts";
-import { contentTypeFor, createStreamResponse } from "./streamResponse.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
+import { createPieceTracker } from "../../../src/lib/bittorrent/stream/pieceTracker.ts";
+import type { Stream } from "../../../src/lib/bittorrent/stream/streamManager.ts";
+import { contentTypeFor, createStreamResponse } from "../../../src/lib/bittorrent/stream/streamResponse.ts";
 
 // Un torrent de 2 fichiers, pièces de 16 :
 //   intro.txt (20 octets) : pièces 0 et 1

@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/storage/readPiece.test.ts
+// Ce fichier seul : node --test tests/bittorrent/storage/readPiece.test.ts
 //
 // readPiece est le miroir de writePiece : il relit une pièce sur le disque,
 // même quand elle est à cheval sur plusieurs fichiers. Pièce absente ou incomplète : undefined.
@@ -8,9 +8,9 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Torrent } from "../torrent/types.ts";
-import { writePiece } from "./writePiece.ts";
-import { readPiece } from "./readPiece.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
+import { readPiece } from "../../../src/lib/bittorrent/storage/readPiece.ts";
 
 // Même torrent que writePiece.test.ts, pièces de 16, 36 octets au total :
 //

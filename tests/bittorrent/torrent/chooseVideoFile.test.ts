@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/torrent/chooseVideoFile.test.ts
+// Ce fichier seul : node --test tests/bittorrent/torrent/chooseVideoFile.test.ts
 //
 // chooseVideoFile trouve le film dans un torrent qui contient aussi des images, des textes...
 // Elle préfère un format que le navigateur lit tout seul (mp4, webm, m4v), même s'il est plus petit :
@@ -7,9 +7,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseTorrent } from "./parser.ts";
-import type { Torrent, TorrentFile } from "./types.ts";
-import { chooseVideoFile } from "./chooseVideoFile.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
+import type { Torrent, TorrentFile } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { chooseVideoFile } from "../../../src/lib/bittorrent/torrent/chooseVideoFile.ts";
 
 const fixture = (name: string): Torrent =>
   parseTorrent(readFileSync(new URL(`../__fixtures__/${name}`, import.meta.url)));

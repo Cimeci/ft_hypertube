@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/storage/cleanupOldMovies.test.ts
+// Ce fichier seul : node --test tests/bittorrent/storage/cleanupOldMovies.test.ts
 //
 // Sujet : un film qui n'a pas été regardé depuis un mois est effacé du disque.
 // Chaque film a son dossier : downloads/<id>/. La date de modification (mtime) du dossier
@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MONTH_MS, cleanupOldMovies, markWatched } from "./cleanupOldMovies.ts";
+import { MONTH_MS, cleanupOldMovies, markWatched } from "../../../src/lib/bittorrent/storage/cleanupOldMovies.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Des dates à la seconde près : tous les systèmes de fichiers savent les garder

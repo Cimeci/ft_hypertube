@@ -2,9 +2,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseTorrent } from "../torrent/parser.ts";
-import type { Torrent } from "../torrent/types.ts";
-import { pieceBlocks, pieceSize, piecesForFile, verifyPiece } from "./piece.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { pieceBlocks, pieceSize, piecesForFile, verifyPiece } from "../../../src/lib/bittorrent/pieces/piece.ts";
 
 const fixture = (name: string) =>
   parseTorrent(readFileSync(new URL(`../__fixtures__/${name}`, import.meta.url)));

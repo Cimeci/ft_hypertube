@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildHandshake, parseHandshake } from "./handshake.ts";
+import { buildHandshake, parseHandshake } from "../../../src/lib/bittorrent/peer/handshake.ts";
 
 const INFO_HASH = Buffer.from("8337c196d4536e9af5d2c7e599f0f1b7d71eee54", "hex"); // Big Buck Bunny
 const PEER_ID = Buffer.from("-HT0001-123456789012");

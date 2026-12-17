@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/tracker/getPeers.test.ts
+// Ce fichier seul : node --test tests/bittorrent/tracker/getPeers.test.ts
 //
 // On teste getPeers contre deux faux trackers HTTP locaux (A et B),
 // dont chaque test choisit la réponse (peers, erreur HTTP, lenteur).
@@ -8,9 +8,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { parseTorrent } from "../torrent/parser.ts";
-import type { Torrent } from "../torrent/types.ts";
-import { getPeers } from "./getPeers.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { getPeers } from "../../../src/lib/bittorrent/tracker/getPeers.ts";
 
 // hello.torrent : 18 octets au total
 const HELLO: Torrent = parseTorrent(readFileSync(new URL("../__fixtures__/hello.torrent", import.meta.url)));

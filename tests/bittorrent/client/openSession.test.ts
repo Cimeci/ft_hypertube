@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/client/openSession.test.ts
+// Ce fichier seul : node --test tests/bittorrent/client/openSession.test.ts
 //
 // On teste openSession contre un faux peer TCP local. Par défaut, le faux peer :
 //   - répond à notre handshake par un handshake avec le bon infoHash
@@ -9,11 +9,11 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createServer, type AddressInfo, type Server, type Socket } from "node:net";
-import { buildHandshake } from "../peer/handshake.ts";
-import { hasPiece } from "../pieces/bitfield.ts";
-import { parseTorrent } from "../torrent/parser.ts";
-import type { Torrent } from "../torrent/types.ts";
-import { openSession } from "./openSession.ts";
+import { buildHandshake } from "../../../src/lib/bittorrent/peer/handshake.ts";
+import { hasPiece } from "../../../src/lib/bittorrent/pieces/bitfield.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { openSession } from "../../../src/lib/bittorrent/client/openSession.ts";
 
 const hex = (value: string): Buffer => Buffer.from(value.replaceAll(" ", ""), "hex");
 

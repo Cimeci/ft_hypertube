@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/client/downloadTorrent.test.ts
+// Ce fichier seul : node --test tests/bittorrent/client/downloadTorrent.test.ts
 //
 // On teste downloadTorrent contre plusieurs faux peers locaux (voir testing/fakePeer.ts),
 // et on vérifie le fichier écrit sur le disque dans un dossier temporaire.
@@ -10,9 +10,9 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Torrent } from "../torrent/types.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
 import { deadPeer, startFakePeer, type FakePeer, type FakePeerOptions } from "../testing/fakePeer.ts";
-import { downloadTorrent, type DownloadOptions } from "./downloadTorrent.ts";
+import { downloadTorrent, type DownloadOptions } from "../../../src/lib/bittorrent/client/downloadTorrent.ts";
 
 const sha1 = (data: Buffer): Buffer => createHash("sha1").update(data).digest();
 

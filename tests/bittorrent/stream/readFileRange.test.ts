@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/stream/readFileRange.test.ts
+// Ce fichier seul : node --test tests/bittorrent/stream/readFileRange.test.ts
 //
 // readFileRange lit les octets start..end (inclus) d'un fichier du torrent sur le disque,
 // pièce par pièce, en attendant chaque pièce dans le suivi (pieceTracker) si elle n'est pas encore là.
@@ -10,11 +10,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { parseTorrent } from "../torrent/parser.ts";
-import type { Torrent } from "../torrent/types.ts";
-import { writePiece } from "../storage/writePiece.ts";
-import { createPieceTracker, type PieceTracker } from "./pieceTracker.ts";
-import { readFileRange } from "./readFileRange.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
+import { createPieceTracker, type PieceTracker } from "../../../src/lib/bittorrent/stream/pieceTracker.ts";
+import { readFileRange } from "../../../src/lib/bittorrent/stream/readFileRange.ts";
 
 // hello.torrent : un seul fichier de 18 octets, pièces de 16 → 16 + 2
 const HELLO: Torrent = parseTorrent(readFileSync(new URL("../__fixtures__/hello.torrent", import.meta.url)));

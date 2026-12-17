@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/stream/range.test.ts
+// Ce fichier seul : node --test tests/bittorrent/stream/range.test.ts
 //
 // L'en-tête HTTP Range, tel que l'envoie un <video> :
 //   "bytes=0-499"  → les octets 0 à 499 inclus
@@ -7,7 +7,7 @@
 //   "bytes=-500"   → les 500 DERNIERS octets
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { parseRange } from "./range.ts";
+import { parseRange } from "../../../src/lib/bittorrent/stream/range.ts";
 
 // Un fichier de 1000 octets : ses octets vont de 0 à 999
 const SIZE = 1000;

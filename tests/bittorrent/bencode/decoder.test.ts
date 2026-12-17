@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { decode } from "./decoder.ts";
+import { decode } from "../../../src/lib/bittorrent/bencode/decoder.ts";
 
 const bencode = (text: string) => decode(Buffer.from(text, "ascii"));
 

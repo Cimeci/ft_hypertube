@@ -2,8 +2,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { splitMessages } from "../peer/messages.ts";
-import { hasPiece, setPiece } from "./bitfield.ts";
+import { splitMessages } from "../../../src/lib/bittorrent/peer/messages.ts";
+import { hasPiece, setPiece } from "../../../src/lib/bittorrent/pieces/bitfield.ts";
 
 // Le vrai bitfield de Big Buck Bunny (842 pièces, 106 octets) : le peer a tout
 const REAL_MESSAGES = readFileSync(new URL("../__fixtures__/peer-messages.bin", import.meta.url));

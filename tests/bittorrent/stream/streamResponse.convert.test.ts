@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt (ffmpeg doit être installé)
-// Ce fichier seul : node --test src/lib/bittorrent/stream/streamResponse.convert.test.ts
+// Ce fichier seul : node --test tests/bittorrent/stream/streamResponse.convert.test.ts
 //
 // Un .mkv (ou .avi...) ne se lit pas dans le navigateur : createStreamResponse doit
 // le passer dans convertToMp4. Le navigateur reçoit alors un mp4 dont on ne connaît
@@ -11,11 +11,11 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import type { Torrent } from "../torrent/types.ts";
-import { writePiece } from "../storage/writePiece.ts";
-import { createPieceTracker } from "./pieceTracker.ts";
-import type { Stream } from "./streamManager.ts";
-import { createStreamResponse, needsConversion } from "./streamResponse.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
+import { createPieceTracker } from "../../../src/lib/bittorrent/stream/pieceTracker.ts";
+import type { Stream } from "../../../src/lib/bittorrent/stream/streamManager.ts";
+import { createStreamResponse, needsConversion } from "../../../src/lib/bittorrent/stream/streamResponse.ts";
 
 const run = promisify(execFile);
 const LIMIT = { timeout: 20000 };

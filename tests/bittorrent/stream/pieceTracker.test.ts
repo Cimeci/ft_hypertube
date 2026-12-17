@@ -1,12 +1,12 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/stream/pieceTracker.test.ts
+// Ce fichier seul : node --test tests/bittorrent/stream/pieceTracker.test.ts
 //
 // Le suivi des pièces : downloadTorrent appelle markDone quand une pièce est sur le disque,
 // la route de streaming appelle waitFor pour attendre la pièce dont elle a besoin.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createPieceTracker } from "./pieceTracker.ts";
+import { createPieceTracker } from "../../../src/lib/bittorrent/stream/pieceTracker.ts";
 
 // Une promesse qui ne se termine jamais ferait tourner le test à l'infini
 const LIMIT = { timeout: 1000 };

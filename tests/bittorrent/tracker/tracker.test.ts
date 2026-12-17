@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { announce } from "./tracker.ts";
+import { announce } from "../../../src/lib/bittorrent/tracker/tracker.ts";
 
 const INFO_HASH = Buffer.from("8337c196d4536e9af5d2c7e599f0f1b7d71eee54", "hex"); // Big Buck Bunny
 const PEER_ID = Buffer.from("-HT0001-123456789012");

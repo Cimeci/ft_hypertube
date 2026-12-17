@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt (ffmpeg doit être installé)
-// Ce fichier seul : node --test src/lib/bittorrent/stream/convertToMp4.test.ts
+// Ce fichier seul : node --test tests/bittorrent/stream/convertToMp4.test.ts
 //
 // convertToMp4 transforme au vol une vidéo que le navigateur ne sait pas lire (.mkv, .avi...)
 // en mp4 lisible : les octets d'entrée vont dans ffmpeg, le mp4 ressort au fur et à mesure.
@@ -10,7 +10,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { convertToMp4 } from "./convertToMp4.ts";
+import { convertToMp4 } from "../../../src/lib/bittorrent/stream/convertToMp4.ts";
 
 const run = promisify(execFile);
 const LIMIT = { timeout: 20000 };

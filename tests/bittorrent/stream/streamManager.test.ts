@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/stream/streamManager.test.ts
+// Ce fichier seul : node --test tests/bittorrent/stream/streamManager.test.ts
 //
 // Le gestionnaire lance UN téléchargement par film, même si plusieurs requêtes le demandent,
 // et branche onPiece sur le suivi des pièces. Les peers viennent de faux peers locaux
@@ -10,11 +10,11 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Torrent } from "../torrent/types.ts";
-import type { Peer } from "../tracker/types.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import type { Peer } from "../../../src/lib/bittorrent/tracker/types.ts";
 import { startFakePeer, type FakePeer } from "../testing/fakePeer.ts";
-import { writePiece } from "../storage/writePiece.ts";
-import { forgetStream, getStream, startStream, type StartStreamOptions } from "./streamManager.ts";
+import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
+import { forgetStream, getStream, startStream, type StartStreamOptions } from "../../../src/lib/bittorrent/stream/streamManager.ts";
 
 const sha1 = (data: Buffer): Buffer => createHash("sha1").update(data).digest();
 

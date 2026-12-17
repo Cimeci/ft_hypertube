@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parseTorrent } from "./parser.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
 
 const fixture = (name: string) =>
   readFileSync(new URL(`../__fixtures__/${name}`, import.meta.url));

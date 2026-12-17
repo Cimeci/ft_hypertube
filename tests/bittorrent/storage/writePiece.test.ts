@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/storage/writePiece.test.ts
+// Ce fichier seul : node --test tests/bittorrent/storage/writePiece.test.ts
 //
 // Chaque test écrit dans un dossier temporaire neuf, supprimé après le test.
 import { afterEach, beforeEach, describe, it } from "node:test";
@@ -8,9 +8,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseTorrent } from "../torrent/parser.ts";
-import type { Torrent } from "../torrent/types.ts";
-import { writePiece } from "./writePiece.ts";
+import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
 
 // hello.torrent : un seul fichier "hello.txt" de 18 octets, pièces de 16 → 16 + 2
 const HELLO: Torrent = parseTorrent(readFileSync(new URL("../__fixtures__/hello.torrent", import.meta.url)));

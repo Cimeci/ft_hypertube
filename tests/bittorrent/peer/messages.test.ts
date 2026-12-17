@@ -2,7 +2,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildInterested, buildRequest, parseMessage, splitMessages } from "./messages.ts";
+import { buildInterested, buildRequest, parseMessage, splitMessages } from "../../../src/lib/bittorrent/peer/messages.ts";
 
 // Vrais octets reçus d'un peer de Big Buck Bunny (2026-10-13), juste après le handshake :
 // bitfield (4 + 107 octets), puis unchoke (4 + 1), puis unchoke (4 + 1)

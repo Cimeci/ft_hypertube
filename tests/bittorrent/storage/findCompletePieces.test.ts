@@ -1,5 +1,5 @@
 // Lancer : npm run test:bt
-// Ce fichier seul : node --test src/lib/bittorrent/storage/findCompletePieces.test.ts
+// Ce fichier seul : node --test tests/bittorrent/storage/findCompletePieces.test.ts
 //
 // findCompletePieces regarde ce qui est déjà sur le disque : parmi les pièces demandées,
 // elle garde celles qui se relisent en entier ET dont le SHA-1 est bon.
@@ -9,9 +9,9 @@ import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Torrent } from "../torrent/types.ts";
-import { writePiece } from "./writePiece.ts";
-import { findCompletePieces } from "./findCompletePieces.ts";
+import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
+import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
+import { findCompletePieces } from "../../../src/lib/bittorrent/storage/findCompletePieces.ts";
 
 // Même torrent que readPiece.test.ts, mais avec les VRAIS SHA-1 des pièces :
 //
