@@ -14,7 +14,8 @@ import {Prisma} from "@/database/prisma/generated/client";
 import {BUCKETS_NAME, headObject} from "@/lib/s3";
 
 export class PrismaUserDataSource {
-    public getUserProfile(username: string, sessionUsername: string): Promise<UserModel | null> {
+    public getUserProfile(username: string, sessionUsername: string, sessionId?: string): Promise<UserModel | null> {
+        if (!sessionId) throw new Error("Not logged in");
         return prisma.user.findUnique({
             select: {
                 id: true,
