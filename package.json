@@ -26,6 +26,7 @@
     "@apollo/server": "^5.5.4",
     "@as-integrations/next": "^4.1.0",
     "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-presigned-post": "^3.1193.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@graphql-tools/mock": "^10.1.5",
     "@iconify-icons/majesticons": "^2.0.0",
