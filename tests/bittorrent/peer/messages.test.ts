@@ -107,6 +107,32 @@ describe("messages / parseMessage", () => {
 });
 
 describe("messages / les erreurs", () => {
+  // Plafond : 1 Mio. Un bloc fait 16 Kio et un bitfield de 1 Mio couvre 8 millions de pièces
+  it("splitMessages refuse une longueur démesurée (ff ff ff ff) dès les 4 octets", () => {
+    assert.throws(() => splitMessages(hex("ffffffff")), /message too long/);
+  });
+
+  it("splitMessages refuse aussi quand des messages valides sont avant", () => {
+    assert.throws(() => splitMessages(hex("00000001 01 ffffffff 07")), /message too long/);
+  });
+
+  it("splitMessages refuse 1 Mio + 1 octet", () => {
+    assert.throws(() => splitMessages(hex("00100001")), /message too long/);
+  });
+
+  it("splitMessages accepte pile 1 Mio : attend juste la suite", () => {
+    const { messages, rest } = splitMessages(hex("00100000"));
+    assert.equal(messages.length, 0);
+    assert.deepEqual(rest, hex("00100000"));
+  });
+
+  it("splitMessages accepte un piece de 16 Kio (le plus gros bloc qu'on demande)", () => {
+    const header = hex("00004009 07 00000000 00000000");
+    const { messages, rest } = splitMessages(Buffer.concat([header, Buffer.alloc(16384)]));
+    assert.equal(messages.length, 1);
+    assert.equal(rest.length, 0);
+  });
+
   it("rejette un have qui ne fait pas 5 octets", () => {
     assert.throws(() => parseMessage(hex("04 0000")), /peer: 'have' message must be 5 bytes/);
     assert.throws(() => parseMessage(hex("04 0000000c 00")), /peer: 'have' message must be 5 bytes/);

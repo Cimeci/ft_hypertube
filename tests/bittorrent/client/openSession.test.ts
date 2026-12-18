@@ -132,14 +132,36 @@ describe("openSession / session prête", () => {
     assert.deepEqual(session.pending, UNCHOKE.subarray(0, 3));
   });
 
-  it("laisse la connexion ouverte et retire ses écouteurs", LIMIT, async () => {
+  it("laisse la connexion ouverte et retire ses écouteurs (sauf l'écouteur d'erreur permanent)", LIMIT, async () => {
     const session = await openSession(PEER(), HELLO, OUR_PEER_ID, WAIT_MS);
     assert.equal(session.socket.destroyed, false);
     assert.equal(session.socket.listenerCount("data"), 0);
-    assert.equal(session.socket.listenerCount("error"), 0);
+    assert.equal(session.socket.listenerCount("error"), 1);
     assert.equal(session.socket.listenerCount("close"), 0);
     assert.equal(session.socket.listenerCount("timeout"), 0);
     session.socket.destroy();
+  });
+});
+
+describe("openSession / une erreur entre deux pièces ne tue pas le serveur", () => {
+  // Sans écouteur "error", Node lance l'erreur : en vrai, c'est tout le serveur Next qui s'arrête
+  it("une erreur du socket après l'ouverture de la session ne fait rien planter", LIMIT, async () => {
+    const session = await openSession(PEER(), HELLO, OUR_PEER_ID, WAIT_MS);
+    assert.doesNotThrow(() => session.socket.emit("error", new Error("read ECONNRESET")));
+    session.socket.destroy();
+  });
+
+  it("le peer coupe brutalement (RST) alors qu'aucune pièce n'est en cours : rien ne plante", LIMIT, async () => {
+    let peerSide: Socket | undefined;
+    afterHandshake = (peerSocket) => {
+      peerSide = peerSocket;
+      peerSocket.write(BITFIELD_BOTH);
+    };
+    const session = await openSession(PEER(), HELLO, OUR_PEER_ID, WAIT_MS);
+    const closed: Promise<void> = new Promise((resolve) => session.socket.once("close", () => resolve()));
+    peerSide!.resetAndDestroy();
+    await closed;
+    assert.equal(session.socket.destroyed, true);
   });
 });
 
@@ -159,6 +181,11 @@ describe("openSession / les échecs (toujours avec l'adresse du peer)", () => {
   it("bitfield de la mauvaise taille : rejette sans planter", LIMIT, async () => {
     afterHandshake = (peerSocket) => peerSocket.write(BITFIELD_TOO_LONG);
     await assert.rejects(openSession(PEER(), HELLO, OUR_PEER_ID, WAIT_MS), /peer 127\.0\.0\.1:\d+: bitfield has wrong length/);
+  });
+
+  it("longueur de message démesurée (ff ff ff ff) : rejette sans attendre la suite", LIMIT, async () => {
+    afterHandshake = (peerSocket) => peerSocket.write(hex("ffffffff 07"));
+    await assert.rejects(openSession(PEER(), HELLO, OUR_PEER_ID, WAIT_MS), /message too long/);
   });
 
   it("le peer ferme juste après le handshake : rejette", LIMIT, async () => {

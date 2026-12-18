@@ -21,6 +21,11 @@ export function downloadPiece(
         const plan: Block[] = pieceBlocks(torrent, index);
         let requested: boolean = false;
 
+        if (socket.destroyed) {
+            reject(new Error(`${where} connection closed before piece ${index}`));
+            return;
+        }
+
         socket.write(buildInterested());
 
         const onData = (chunk: Buffer): void => {

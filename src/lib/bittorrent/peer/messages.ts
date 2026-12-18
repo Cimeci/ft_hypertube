@@ -1,5 +1,7 @@
 import type { Message } from "./types.ts";
 
+const MAX_MESSAGE_LENGTH: number = 1024 * 1024;
+
 const LENGTH_PREFIX: number = 4;
 const HAVE_LENGTH: number = 5;
 const PIECE_HEADER_LENGTH: number = 9;
@@ -24,6 +26,8 @@ export function splitMessages(data: Buffer): { messages: Buffer[]; rest: Buffer 
 
     while (data.length - offset >= LENGTH_PREFIX) {
         const messageLength: number = data.readUInt32BE(offset);
+        if (messageLength > MAX_MESSAGE_LENGTH)
+            throw new Error(`peer: message too long (${messageLength} bytes, max ${MAX_MESSAGE_LENGTH})`);
         if (data.length - offset < LENGTH_PREFIX + messageLength)
             break;
         messages.push(data.subarray(offset + LENGTH_PREFIX, offset + LENGTH_PREFIX + messageLength));

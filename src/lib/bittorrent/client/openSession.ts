@@ -15,6 +15,8 @@ export async function openSession(
     timeoutMs = BITFIELD_TIMEOUT_MS,
 ): Promise<PeerSession> {
     const { socket, leftover }: PeerConnection = await connectToPeer(peer, { infoHash: torrent.infoHash, peerId });
+    // downloadPiece handles the error (current or next piece); this only prevents a crash
+    socket.on("error", () => {});
 
     const session: PeerSession = {
         socket: socket,

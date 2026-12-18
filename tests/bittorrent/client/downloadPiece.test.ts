@@ -301,6 +301,15 @@ describe("downloadPiece / la session après une pièce réussie", () => {
     session.socket.destroy();
   });
 
+  it("ne retire pas l'écouteur d'erreur permanent posé par openSession", LIMIT, async () => {
+    const session = await openTestSession(HELLO);
+    const permanent = (): void => {};
+    session.socket.on("error", permanent);
+    await downloadPiece(session, HELLO, 0, WAIT_MS);
+    assert.deepEqual(session.socket.listeners("error"), [permanent]);
+    session.socket.destroy();
+  });
+
   it("un have collé derrière le dernier bloc est appliqué à la session", LIMIT, async () => {
     onRequest = (peerSocket, request) =>
       peerSocket.write(Buffer.concat([pieceMessage(0, 0, realBlock(request)), have(1)]));
@@ -363,6 +372,22 @@ describe("downloadPiece / les échecs (toujours avec l'adresse du peer)", () => 
     onConnect = (peerSocket) => peerSocket.write(hex("00000004 05 ffffff")); // 3 octets au lieu de 1
     const session = await openTestSession(HELLO);
     await assert.rejects(downloadPiece(session, HELLO, 0, WAIT_MS), /peer 127\.0\.0\.1:\d+: bitfield has wrong length/);
+  });
+
+  it("connexion déjà fermée (le peer a coupé entre deux pièces) : rejette tout de suite", LIMIT, async () => {
+    const session = await openTestSession(HELLO);
+    session.socket.on("error", () => {});
+    session.socket.destroy();
+    const started = Date.now();
+    await assert.rejects(downloadPiece(session, HELLO, 0, WAIT_MS), /peer 127\.0\.0\.1:\d+: connection closed before piece 0/);
+    assert.ok(Date.now() - started < 200);
+  });
+
+  it("longueur de message démesurée (ff ff ff ff) : rejette et ferme", LIMIT, async () => {
+    onConnect = (peerSocket) => peerSocket.write(hex("ffffffff 07"));
+    const session = await openTestSession(HELLO);
+    await assert.rejects(downloadPiece(session, HELLO, 0, WAIT_MS), /message too long/);
+    assert.equal(session.socket.destroyed, true);
   });
 
   it("après un échec : écouteurs retirés et connexion fermée", LIMIT, async () => {
