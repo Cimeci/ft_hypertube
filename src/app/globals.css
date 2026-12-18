@@ -217,6 +217,12 @@ a, a:visited, a:hover, a:active {
   }
 }
 
+.skeleton {
+  background: linear-gradient(90deg, #FFFFFF20 25%, #FFFFFF40 50%, #FFFFFF20 75%);
+  background-size: 800px 80%;
+  animation: shimmer 5s linear infinite;
+}
+
 .skeleton-text::before {
   content: '';
   position: absolute;
