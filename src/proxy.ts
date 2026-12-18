@@ -6,9 +6,7 @@ export async function proxy(request: NextRequest) {
 
     const session = await getSession();
 
-
     if (url.startsWith("/auth")) {
-        console.log(new URL("/popular", request.url))
         if (session) return NextResponse.redirect(new URL("/popular", request.url));
         return NextResponse.next();
     }
@@ -21,8 +19,10 @@ export const config = {
     matcher: [
         '/auth/:path*',
         '/popular/:path*',
-        '/explore/:path*',
         '/following/:path*',
+        '/explore/:path*',
         '/profile/:path*',
+        '/u/:path*',
+        '/v/:path*',
     ],
 };

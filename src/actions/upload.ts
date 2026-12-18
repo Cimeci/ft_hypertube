@@ -1,15 +1,7 @@
 "use server";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import {BUCKETS_NAME, s3} from "@/lib/s3";
+import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
+import {AVATAR_MAX_SIZE, AVATAR_SUPPORTED_CONTENT_TYPES, BUCKETS_NAME, s3} from "@/lib/s3";
 import { getSession } from "@/lib/session"
-
-const AVATAR_SUPPORTED_CONTENT_TYPES: string[] = [
-    "image/png",
-    "image/jpeg",
-    "image/jpg",
-    "image/webp",
-]
 
 export async function getAvatarUploadUrl(contentType: string) {
     const session = await getSession();
@@ -18,15 +10,13 @@ export async function getAvatarUploadUrl(contentType: string) {
     if (!AVATAR_SUPPORTED_CONTENT_TYPES.includes(contentType)) throw new Error("Content type not supported.");
 
     const key = `avatar-${session.user.id}-${crypto.randomUUID()}`;
-    const url = await getSignedUrl(
-        s3,
-        new PutObjectCommand({
-            Bucket: BUCKETS_NAME.AVATAR,
-            Key: `uploads/${key}`,
-            ContentType: contentType
-        }),
-        { expiresIn: 300 }
-    );
+    const { url, fields } = await createPresignedPost(s3, {
+        Bucket: BUCKETS_NAME.AVATAR,
+        Key: `uploads/${key}`,
+        Fields: { "Content-Type": contentType },
+        Conditions: [["content-length-range", 1, AVATAR_MAX_SIZE]],
+        Expires: 300
+    });
 
-    return { url, key };
+    return { url, fields, key };
 }

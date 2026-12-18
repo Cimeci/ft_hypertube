@@ -43,7 +43,8 @@ export class WikipediaProvider extends BaseProvider implements Provider {
             },
         });
         if (!f.ok) throw new Error("Failed to fetch user info");
-        return await f.json();
+        const json = await f.json();
+        return { ...json, id: json.sub };
     }
 
     public async mapToUser(profile: GenericOAuthUserInfo): Promise<OAuthMappedUser> {

@@ -5,16 +5,17 @@ import {
     BIOGRAPHY_TOO_LONG_ERROR, INVALID_KEY_ERROR, INVALID_PROTOCOL_ERROR, INVALID_URL_ERROR,
     NAME_TOO_LONG_ERROR,
     NOT_LOGGED_IN_ERROR,
-    UNKOWN_ERROR,
+    UNKNOWN_ERROR,
     UPDATE_ERROR,
     USERNAME_ALREADY_TAKEN_ERROR
 } from "@/graphql/constant/errors";
 import {checkUsernameValidity} from "@/lib/username";
 import {Prisma} from "@/database/prisma/generated/client";
-import {BUCKETS_NAME, headObject} from "@/lib/s3";
+import {AVATAR_MAX_SIZE, AVATAR_SUPPORTED_CONTENT_TYPES, BUCKETS_NAME, headObject} from "@/lib/s3";
 
 export class PrismaUserDataSource {
-    public getUserProfile(username: string, sessionUsername: string): Promise<UserModel | null> {
+    public getUserProfile(username: string, sessionUsername: string, sessionId?: string): Promise<UserModel | null> {
+        if (!sessionId) throw new Error("Not logged in");
         return prisma.user.findUnique({
             select: {
                 id: true,
@@ -52,7 +53,7 @@ export class PrismaUserDataSource {
         } catch (err) {
             if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
                 return {...USERNAME_ALREADY_TAKEN_ERROR, user: null}
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -68,7 +69,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -84,7 +85,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -108,7 +109,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -117,8 +118,12 @@ export class PrismaUserDataSource {
 
         try {
             if (key !== undefined && key !== null) {
+                if (!new RegExp(`^avatar-${sessionId}-[0-9a-f-]{36}$`).test(key)) return {...INVALID_KEY_ERROR, user: null}
                 const object = await headObject(BUCKETS_NAME.AVATAR, `uploads/${key}`);
                 if (object === null) return {...INVALID_KEY_ERROR, user: null}
+                if (!object.ContentLength || object.ContentLength > AVATAR_MAX_SIZE
+                    || !AVATAR_SUPPORTED_CONTENT_TYPES.includes(object.ContentType ?? ""))
+                    return {...INVALID_KEY_ERROR, user: null}
             }
 
             const user = await prisma.user.update({
@@ -128,7 +133,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
 
     }

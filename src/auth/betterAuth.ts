@@ -30,7 +30,9 @@ export const Auth = betterAuth({
             externalLink: { type: "string", nullable: true },
         }
     },
-
+    disabledPaths: [
+        "/update-user" // GraphQL manage the update
+    ],
     onAPIError: {
         errorURL: "/auth/error"
     }

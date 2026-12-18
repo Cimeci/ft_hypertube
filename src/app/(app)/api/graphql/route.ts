@@ -15,5 +15,5 @@ const handler = startServerAndCreateNextHandler<NextRequest, GQLContext>(graphql
     }),
 });
 
-export const GET = handler;
-export const POST = handler;
+export async function GET(req: NextRequest) { return handler(req); }
+export async function POST(req: NextRequest) { return handler(req); }
