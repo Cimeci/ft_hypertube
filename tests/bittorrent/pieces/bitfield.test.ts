@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

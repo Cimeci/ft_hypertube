@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt (ffmpeg doit être installé)
+// Lancer : npm run torrent:test (ffmpeg doit être installé)
 // Ce fichier seul : node --test tests/bittorrent/stream/convertToMp4.test.ts
 //
 // convertToMp4 transforme au vol une vidéo que le navigateur ne sait pas lire (.mkv, .avi...)

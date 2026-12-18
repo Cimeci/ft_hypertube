@@ -8,3 +8,14 @@ export interface PeerSession {
     choked: boolean;
     peer: Peer;
 }
+
+export interface DownloadOptions {
+    peerId: Buffer;
+    maxPeers?: number;
+    sessionTimeoutMs?: number;
+    pieceTimeoutMs?: number;
+    onPiece?: (index: number) => void;
+    pieces?: number[];
+    onPeerError?: (peer: Peer, error: Error) => void;
+    startFrom?: () => number;
+}

@@ -1,23 +1,12 @@
 import type { Torrent } from "../torrent/types.ts";
 import type { Peer } from "../tracker/types.ts";
-import type { PeerSession } from "./types.ts";
+import type { DownloadOptions, PeerSession } from "./types.ts";
 import { hasPiece } from "../pieces/bitfield.ts";
 import { writePiece } from "../storage/writePiece.ts";
 import { downloadPiece } from "./downloadPiece.ts";
 import { openSession } from "./openSession.ts";
 
 const DEFAULT_MAX_PEERS: number = 5;
-
-export interface DownloadOptions {
-    peerId: Buffer;
-    maxPeers?: number;
-    sessionTimeoutMs?: number;
-    pieceTimeoutMs?: number;
-    onPiece?: (index: number) => void;
-    pieces?: number[];
-    onPeerError?: (peer: Peer, error: Error) => void;
-    startFrom?: () => number;
-}
 
 export async function downloadTorrent(
     torrent: Torrent,
@@ -37,7 +26,7 @@ export async function downloadTorrent(
     const peerQueue: Peer[] = [...peers];
     let done: number = 0;
 
-    const work = async (session: PeerSession): Promise<void> => {
+    const downloadFromPeer = async (session: PeerSession): Promise<void> => {
         while (queue.length > 0) {
             const startPiece: number = options.startFrom?.() ?? 0;
             let position: number = queue.findIndex((index) => hasPiece(session.bitfield, index) && index >= startPiece);
@@ -63,7 +52,7 @@ export async function downloadTorrent(
         session.socket.destroy();
     };
 
-    const worker = async (): Promise<void> => {
+    const runPeerSlot = async (): Promise<void> => {
         while(queue.length > 0 && peerQueue.length > 0) {
             const peer: Peer = peerQueue.shift()!;
             let session: PeerSession;
@@ -73,12 +62,12 @@ export async function downloadTorrent(
                 options.onPeerError?.(peer, err as Error);
                 continue;
             }
-            await work(session);
+            await downloadFromPeer(session);
         }
     };
 
-    const workerCount: number = Math.min(options.maxPeers ?? DEFAULT_MAX_PEERS, peers.length);
-    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    const slotCount: number = Math.min(options.maxPeers ?? DEFAULT_MAX_PEERS, peers.length);
+    await Promise.all(Array.from({ length: slotCount }, () => runPeerSlot()));
 
     const missing: number = total - done;
     if (missing > 0)

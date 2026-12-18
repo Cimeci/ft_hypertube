@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/torrent/chooseVideoFile.test.ts
 //
 // chooseVideoFile trouve le film dans un torrent qui contient aussi des images, des textes...

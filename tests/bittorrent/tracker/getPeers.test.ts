@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/tracker/getPeers.test.ts
 //
 // On teste getPeers contre deux faux trackers HTTP locaux (A et B),

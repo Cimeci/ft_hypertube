@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/client/openSession.test.ts
 //
 // On teste openSession contre un faux peer TCP local. Par défaut, le faux peer :

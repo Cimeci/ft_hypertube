@@ -1,7 +1,4 @@
-export type RangeResult =
-    | { kind: "full" }
-    | { kind: "partial"; start: number; end: number }
-    | { kind: "unsatisfiable" };
+import type { RangeResult } from "./types.ts";
 
 // "bytes=" then two optional numbers: "0-499", "500-" or "-300"
 const RANGE_PATTERN: RegExp = /^bytes=(\d*)-(\d*)$/;

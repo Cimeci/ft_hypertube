@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/stream/pieceTracker.test.ts
 //
 // Le suivi des pièces : downloadTorrent appelle markDone quand une pièce est sur le disque,

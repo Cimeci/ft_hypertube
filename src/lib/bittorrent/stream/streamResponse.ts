@@ -1,7 +1,7 @@
-import type { Stream } from "./streamManager.ts";
+import type { RangeResult, Stream } from "./types.ts";
 import type { TorrentFile } from "../torrent/types.ts";
 import { extname } from "node:path";
-import { parseRange, type RangeResult } from "./range.ts";
+import { parseRange } from "./range.ts";
 import { readFileRange } from "./readFileRange.ts";
 import { convertToMp4 } from "./convertToMp4.ts";
 

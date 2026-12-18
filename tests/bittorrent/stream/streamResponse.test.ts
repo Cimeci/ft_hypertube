@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/stream/streamResponse.test.ts
 //
 // createStreamResponse fabrique la réponse HTTP envoyée au <video> : le code (200, 206 ou 416),
@@ -13,7 +13,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
 import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
 import { createPieceTracker } from "../../../src/lib/bittorrent/stream/pieceTracker.ts";
-import type { Stream } from "../../../src/lib/bittorrent/stream/streamManager.ts";
+import type { Stream } from "../../../src/lib/bittorrent/stream/types.ts";
 import { contentTypeFor, createStreamResponse } from "../../../src/lib/bittorrent/stream/streamResponse.ts";
 
 // Un torrent de 2 fichiers, pièces de 16 :

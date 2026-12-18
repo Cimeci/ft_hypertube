@@ -1,24 +1,21 @@
 import type { Message } from "./types.ts";
-
-const MAX_MESSAGE_LENGTH: number = 1024 * 1024;
-
-const LENGTH_PREFIX: number = 4;
-const HAVE_LENGTH: number = 5;
-const PIECE_HEADER_LENGTH: number = 9;
-
-const CHOKE: number = 0;
-const UNCHOKE: number = 1;
-const INTERESTED: number = 2;
-const NOT_INTERESTED: number = 3;
-const HAVE: number = 4;
-const BITFIELD: number = 5;
-const REQUEST: number = 6;
-const PIECE: number = 7;
-
-const BEGIN_POSITION: number = 4;
-const LENGTH_POSITION: number = 8;
-const REQUEST_PAYLOAD_LENGTH: number = 12;
-
+import {
+    MAX_MESSAGE_LENGTH,
+    LENGTH_PREFIX,
+    HAVE_LENGTH,
+    PIECE_HEADER_LENGTH,
+    CHOKE,
+    UNCHOKE,
+    INTERESTED,
+    NOT_INTERESTED,
+    HAVE,
+    BITFIELD,
+    REQUEST,
+    PIECE,
+    BEGIN_POSITION,
+    LENGTH_POSITION,
+    REQUEST_PAYLOAD_LENGTH,
+} from "./constants.ts";
 
 export function splitMessages(data: Buffer): { messages: Buffer[]; rest: Buffer } {
     let offset: number = 0;

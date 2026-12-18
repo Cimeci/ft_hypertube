@@ -56,7 +56,7 @@ function format(value: BencodeValue, indent = "", key?: string): string {
 
 const path: string | undefined = process.argv[2];
 if (!path) {
-    console.error("Usage : npm run dump:torrent -- <fichier.torrent>");
+    console.error("Usage : npm run torrent:dump -- <fichier.torrent>");
     process.exit(1);
 }
 

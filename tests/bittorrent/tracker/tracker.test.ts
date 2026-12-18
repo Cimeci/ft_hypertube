@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Seul `announce` est exporté : on le teste contre un faux tracker HTTP local,
 // dont on choisit la réponse et dont on inspecte la requête reçue.
 import { after, before, beforeEach, describe, it } from "node:test";

@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/stream/streamManager.test.ts
 //
 // Le gestionnaire lance UN téléchargement par film, même si plusieurs requêtes le demandent,
@@ -14,7 +14,8 @@ import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
 import type { Peer } from "../../../src/lib/bittorrent/tracker/types.ts";
 import { startFakePeer, type FakePeer } from "../testing/fakePeer.ts";
 import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
-import { forgetStream, getStream, startStream, type StartStreamOptions } from "../../../src/lib/bittorrent/stream/streamManager.ts";
+import type { StartStreamOptions } from "../../../src/lib/bittorrent/stream/types.ts";
+import { forgetStream, getStream, startStream } from "../../../src/lib/bittorrent/stream/streamManager.ts";
 
 const sha1 = (data: Buffer): Buffer => createHash("sha1").update(data).digest();
 

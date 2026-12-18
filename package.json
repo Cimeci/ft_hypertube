@@ -12,9 +12,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "test:bt": "node --test \"tests/bittorrent/**/*.test.ts\"",
-    "dump:torrent": "node scripts/dump-torrent.ts",
-    "download:torrent": "node scripts/download-torrent.ts"
+    "torrent:test": "node --test \"tests/bittorrent/**/*.test.ts\"",
+    "torrent:dump": "node scripts/dump-torrent.ts",
+    "torrent:download": "node scripts/download-torrent.ts"
   },
   "dependencies": {
     "@iconify-icons/majesticons": "^2.0.0",

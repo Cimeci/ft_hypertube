@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/storage/cleanupOldMovies.test.ts
 //
 // Sujet : un film qui n'a pas été regardé depuis un mois est effacé du disque.

@@ -13,13 +13,13 @@ export function pieceSize(torrent: Torrent, index: number): number {
 
 export function pieceBlocks(torrent: Torrent, index: number): Block[] {
     const size: number = pieceSize(torrent, index);
-    const block: Block[]  = [];
+    const blocks: Block[] = [];
 
     for (let begin: number = 0; begin < size; begin += BLOCK_SIZE) {
         const length: number = Math.min(BLOCK_SIZE, size - begin);
-        block.push({ begin, length });
+        blocks.push({ begin, length });
     }
-    return block;
+    return blocks;
 }
 
 export function verifyPiece(torrent: Torrent, index: number, data: Buffer): boolean {

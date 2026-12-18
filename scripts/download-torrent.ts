@@ -17,7 +17,7 @@ const toMb = (bytes: number): string => (bytes / BYTES_PER_MB).toFixed(1);
 
 const path: string | undefined = process.argv[2];
 if (!path) {
-    console.error("Usage : npm run download:torrent -- <fichier.torrent> [numéro du fichier]");
+    console.error("Usage : npm run torrent:download -- <fichier.torrent> [numéro du fichier]");
     process.exit(1);
 }
 

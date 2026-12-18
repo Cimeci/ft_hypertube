@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/stream/range.test.ts
 //
 // L'en-tête HTTP Range, tel que l'envoie un <video> :

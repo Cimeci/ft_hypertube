@@ -1,30 +1,13 @@
 import type { Torrent } from "../torrent/types.ts";
 import type { Peer } from "../tracker/types.ts";
-import { type PieceTracker, createPieceTracker } from "./pieceTracker.ts";
+import type { PieceTracker, StartStreamOptions, Stream } from "./types.ts";
+import { createPieceTracker } from "./pieceTracker.ts";
 import { piecesForFile } from "../pieces/piece.ts";
 import { downloadTorrent } from "../client/downloadTorrent.ts";
 import { getPeers } from "../tracker/getPeers.ts";
 import { findCompletePieces } from "../storage/findCompletePieces.ts";
 
-const OUR_PORT: number = 6881;
-
-export interface StartStreamOptions {
-    id: string;
-    torrent: Torrent;
-    fileIndex: number;
-    dir: string;
-    peerId: Buffer;
-    findPeers?: (torrent: Torrent, peerId: Buffer) => Promise<Peer[]>;
-}
-
-export interface Stream {
-    torrent: Torrent;
-    fileIndex: number;
-    dir: string;
-    tracker: PieceTracker;
-    download: Promise<void>;
-    seek: (octet: number) => (void);
-}
+const LISTEN_PORT: number = 6881;
 
 // Shared through globalThis: Next can load this module twice (route and instrumentation)
 const shared: typeof globalThis & { hypertubeMovies?: Map<string, Stream> } = globalThis as typeof globalThis & { hypertubeMovies?: Map<string, Stream> };
@@ -57,7 +40,7 @@ export function startStream(options: StartStreamOptions): Stream {
         startPiece = Math.floor(torrentByte / torrent.pieceLength);
     };
 
-    const findPeers: (torrent: Torrent, peerId: Buffer) => Promise<Peer[]> = options.findPeers ?? ((torrent: Torrent, peerId: Buffer) => getPeers(torrent, peerId, OUR_PORT));
+    const findPeers: (torrent: Torrent, peerId: Buffer) => Promise<Peer[]> = options.findPeers ?? ((torrent: Torrent, peerId: Buffer) => getPeers(torrent, peerId, LISTEN_PORT));
 
     async function runDownload(): Promise<void> {
         const completePieces: number[] = await findCompletePieces(dir, torrent, pieces);

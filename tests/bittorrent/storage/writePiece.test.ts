@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/storage/writePiece.test.ts
 //
 // Chaque test écrit dans un dossier temporaire neuf, supprimé après le test.

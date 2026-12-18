@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/storage/readPiece.test.ts
 //
 // readPiece est le miroir de writePiece : il relit une pièce sur le disque,

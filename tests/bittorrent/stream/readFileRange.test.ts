@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/stream/readFileRange.test.ts
 //
 // readFileRange lit les octets start..end (inclus) d'un fichier du torrent sur le disque,
@@ -13,7 +13,8 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { parseTorrent } from "../../../src/lib/bittorrent/torrent/parser.ts";
 import type { Torrent } from "../../../src/lib/bittorrent/torrent/types.ts";
 import { writePiece } from "../../../src/lib/bittorrent/storage/writePiece.ts";
-import { createPieceTracker, type PieceTracker } from "../../../src/lib/bittorrent/stream/pieceTracker.ts";
+import type { PieceTracker } from "../../../src/lib/bittorrent/stream/types.ts";
+import { createPieceTracker } from "../../../src/lib/bittorrent/stream/pieceTracker.ts";
 import { readFileRange } from "../../../src/lib/bittorrent/stream/readFileRange.ts";
 
 // hello.torrent : un seul fichier de 18 octets, pièces de 16 → 16 + 2

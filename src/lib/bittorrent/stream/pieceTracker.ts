@@ -1,8 +1,4 @@
-export interface PieceTracker {
-    has: (index: number) => boolean;
-    markDone: (index: number) => void;
-    waitFor: (index: number, signal?: AbortSignal) => Promise<void>;
-}
+import type { PieceTracker } from "./types.ts";
 
 export function createPieceTracker(): PieceTracker {
     const done: Set<number> = new Set<number>();

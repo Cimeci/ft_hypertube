@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/client/session.test.ts
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

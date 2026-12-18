@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // Ce fichier seul : node --test tests/bittorrent/storage/findCompletePieces.test.ts
 //
 // findCompletePieces regarde ce qui est déjà sur le disque : parmi les pièces demandées,

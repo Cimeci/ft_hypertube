@@ -1,4 +1,4 @@
-// Lancer : npm run test:bt
+// Lancer : npm run torrent:test
 // On teste connectToPeer contre un faux peer TCP local, dont on choisit le
 // comportement (réponse en un ou plusieurs morceaux, mauvais infoHash, fermeture...)
 import { after, before, beforeEach, describe, it } from "node:test";

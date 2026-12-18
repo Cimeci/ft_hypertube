@@ -1,7 +1,7 @@
 import { open, type FileHandle } from "node:fs/promises";
 import { join } from "node:path";
 import type { Torrent, TorrentFile } from "../torrent/types.ts";
-import type { PieceTracker } from "./pieceTracker.ts";
+import type { PieceTracker } from "./types.ts";
 
 export async function* readFileRange(
     dir: string,
