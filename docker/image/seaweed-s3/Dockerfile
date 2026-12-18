@@ -1,4 +1,4 @@
-FROM chrislusf/seaweedfs:latest
+FROM chrislusf/seaweedfs:4.57
 
 RUN apk add --no-cache gettext-envsubst
 
