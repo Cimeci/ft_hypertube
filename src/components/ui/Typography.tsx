@@ -1,7 +1,8 @@
-import {ComponentPropsWithRef, CSSProperties} from "react";
+"use client";
+import {Children, ComponentPropsWithRef, CSSProperties, ReactNode} from "react";
 import {Color, ColorToCSS} from "@/components/ui/utils";
-import {motion} from "motion/react";
-import {TargetAndTransition} from "motion";
+import {AnimatePresence, motion} from "motion/react";
+import {TargetAndTransition, Transition} from "motion";
 import TransitionLink from "@/components/ui/TransitionLink";
 
 export type TypographyVariant =
@@ -10,6 +11,16 @@ export type TypographyVariant =
     | "caption"
     | "body"
     | "footer"
+    | "accountHeaderName"
+    | "accountHeaderUsername"
+    | "accountCounterNumber"
+    | "accountCounterCaption"
+    | "accountsItemTitle"
+    | "accountsItemUsername"
+    | "sidebarItemText"
+    | "counterCount"
+    | "counterSmall"
+    | "pageName"
 
 export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     href?: string;
@@ -17,7 +28,7 @@ export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     bold?: number | boolean;
     fontSize?: number;
     color?: Color;
-    children?: string;
+    children?: ReactNode;
     uppercase?: boolean;
     animated?: boolean;
     lineLimit?: number;
@@ -25,7 +36,10 @@ export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     initial?: TargetAndTransition,
     animate?: TargetAndTransition,
     exit?: TargetAndTransition,
+    transition?: Transition,
     skeleton?: boolean;
+    selectable?: boolean;
+    align?: TypographyStyleProps["textAlign"];
 }
 
 interface TypographyStyleProps extends CSSProperties {
@@ -40,7 +54,7 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
     },
     title2: {
         component: "h2",
-        fontSize: "1.3rem",
+        fontSize: "1.8rem",
         fontWeight: 500,
     },
     caption: {
@@ -58,9 +72,59 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
         fontSize: "0.8rem",
         fontWeight: 400,
     },
+    accountHeaderName: {
+        component: "h2",
+        fontSize: "1.7em",
+        fontWeight: 600,
+    },
+    accountHeaderUsername: {
+        component: "span",
+        fontSize: "1em",
+        fontWeight: 400,
+    },
+    accountCounterNumber: {
+        component: "span",
+        fontSize: "1.3em",
+        fontWeight: 600,
+    },
+    accountCounterCaption: {
+        component: "span",
+        fontSize: "0.8em",
+        fontWeight: 200,
+    },
+    accountsItemTitle: {
+        component: "p",
+        fontSize: "1.2rem",
+        fontWeight: 600,
+    },
+    accountsItemUsername: {
+        component: "span",
+        fontSize: "1rem",
+        fontWeight: 400,
+    },
+    sidebarItemText: {
+        component: "span",
+        fontSize: "1.1rem",
+        fontWeight: 400,
+    },
+    counterCount: {
+        component: "span",
+        fontSize: "1.2rem",
+        fontWeight: 600,
+    },
+    counterSmall: {
+        component: "span",
+        fontSize: "0.8rem",
+        fontWeight: 400,
+    },
+    pageName: {
+        component: "h1",
+        fontSize: "1.05rem",
+        fontWeight: 450,
+    }
 }
 
-export function Typography(props: TypographyProps) {
+export function Typography({ selectable = true, ref, ...props}: TypographyProps) {
     const computedStyle: TypographyStyleProps = {
         fontFamily: "var(--font-body)",
         margin: 0,
@@ -78,56 +142,60 @@ export function Typography(props: TypographyProps) {
         computedStyle.WebkitBoxOrient = "vertical";
         computedStyle.lineClamp = props.lineLimit;
     }
-
-    if (props.skeleton) {
-        let fontSize = computedStyle.fontSize?.toString() ?? "1rem"
-        const size = parseFloat(fontSize);
-        const spaceWidth = fontSize.endsWith("em") ? size * 3 : size * 0.2;
-        return <div style={{
-            display: "flex",
-            gap: spaceWidth,
-            flexWrap: "wrap",
-            height: "100%",
-            color: "transparent",
-            userSelect: "none",
-        }}>
-            {props.children?.split(" ").map((text, index) => (
-                <div
-                    key={index}
-                    style={{
-                        ...computedStyle,
-                        ...props.style,
-                        height: "100%",
-                        minWidth: 20,
-                        borderRadius: spaceWidth,
-                        background: "linear-gradient(90deg, #FFFFFF20 25%, #FFFFFF40 50%, #FFFFFF20 75%)",
-                        backgroundSize: "800px 100%",
-                        animation: "shimmer 5s linear infinite",
-                        animationDelay: `${(index % 5) * 0.4}s`,
-                    }}
-                >
-                    {text}
-                </div>
-            ))}
-        </div>
+    if (!selectable) {
+        computedStyle.userSelect = "none";
+        computedStyle.WebkitUserSelect = "none";
     }
+    if (props.align) computedStyle.textAlign = props.align;
 
-    const { component, ...style } = computedStyle;
-    const Component = props.animated ? motion[component] : component;
-    const motionProps = props.animated ? {
-        initial: props.initial,
-        animate: props.animate,
-        exit: props.exit,
-    } : {}
+    const {component, ...style} = computedStyle;
+    const Component = motion[component];
 
-    const typography = <Component
-        style={{...style, ...props.style}}
-        {...motionProps}
-    >
-        {props.children}
-    </Component>
+    const typography = (
+        <AnimatePresence mode={"popLayout"} initial={false}>
+            {props.skeleton ? (
+                <Component
+                    ref={ref}
+                    key={"skeleton"}
+                    style={{
+                        ...style,
+                        ...props.style,
+                        color: "transparent",
+                        userSelect: "none",
+                        WebkitUserSelect: "none",
+                    }}
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    exit={{opacity: 0}}
+                >
+                    {Children.map(props.children, (child, index) => (
+                        <motion.span
+                            style={{position: "relative"}}
+                            key={index}
+                            className="skeleton-text"
+                        >
+                            {child}
+                        </motion.span>
+                    ))}
+                </Component>
+            ) : (
+                <Component
+                    ref={ref}
+                    key={"text"}
+                    style={{...style, ...props.style}}
+                    initial={props.initial ?? {opacity: 0}}
+                    animate={props.animate ?? {opacity: 1 }}
+                    exit={props.exit ?? {opacity: 0}}
+                    transition={props.transition}
+                >
+                    {props.children}
+                </Component>
+            )}
+        </AnimatePresence>
+    )
 
     return props.href ? (
-        <TransitionLink href={props.href} key={props.key} style={{ color: style.color, textDecoration: "none" }}>{typography}</TransitionLink>
+        <TransitionLink href={props.href} key={props.key}
+                        style={{color: style.color, textDecoration: "none"}}>{typography}</TransitionLink>
     ) : typography
 }

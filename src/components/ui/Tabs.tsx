@@ -1,13 +1,13 @@
 "use client";
 import {ReactElement, ReactNode, useState} from "react";
 import Stack from "@/components/ui/Stack";
-import Icon, {IconName} from "@/components/ui/Icon";
 import {AnimatePresence, motion} from "motion/react";
 import {ColorToCSS} from "@/components/ui/utils";
+import {IconNames, Papicons} from "@getpapillon/papicons";
 
 export interface TabProps {
     id: string
-    icon: IconName
+    icon: IconNames
     children?: ReactNode;
 }
 
@@ -77,7 +77,7 @@ export default function Tabs({children}: TabsProps) {
                             }}
                             transition={{ type: "spring", stiffness: 800, damping: 20 }}
                         >
-                            <Icon
+                            <Papicons
                                 name={tab.props.icon}
                                 size={24}
                             />
