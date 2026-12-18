@@ -18,4 +18,4 @@ export const INVALID_PROTOCOL_ERROR = UPDATE_ERROR("Invalid protocol. Must be ht
 
 export const INVALID_KEY_ERROR = UPDATE_ERROR("Invalid key.");
 
-export const UNKOWN_ERROR: UpdatedBaseModel = UPDATE_ERROR("Unknown error.");
+export const UNKNOWN_ERROR: UpdatedBaseModel = UPDATE_ERROR("Unknown error.");

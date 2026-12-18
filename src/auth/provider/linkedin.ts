@@ -13,7 +13,7 @@ export class LinkedInProvider extends BaseProvider implements Provider {
         });
     }
 
-    public async mapProfileToUser(profile: GenericOAuthUserInfo): Promise<OAuthMappedUser> {
+    public async mapToUser(profile: GenericOAuthUserInfo): Promise<OAuthMappedUser> {
         if (!profile.sub) throw new Error("Sub not found");
         if (!profile.email) throw new Error("Email not found");
         const username = this.mailToUsername(profile.email) ?? `${profile.sub}`;

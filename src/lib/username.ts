@@ -1,6 +1,7 @@
 export const USERNAME_MAX_LENGTH = 64;
 
 export const USERNAME_VALIDITY_REGEX = /^[a-z0-9][a-z0-9._]{2,63}$/
+export const AT_USERNAME_VALIDITY_REGEX = /^@[a-z0-9][a-z0-9._]{3,64}$/
 
 export function sanitizeUsername(value: string): string {
     return value

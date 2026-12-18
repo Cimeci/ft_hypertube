@@ -47,7 +47,7 @@ dist/
 opencode.json
 
 # prisma
-src/database/generated
+src/database/prisma/generated
 
 # graphql
 src/graphql/types.ts

@@ -1,13 +1,13 @@
 "use client";
 import {ApolloClient, HttpLink, InMemoryCache} from "@apollo/client";
 import {ApolloProvider} from "@apollo/client/react";
-import {isProduction} from "better-auth";
+import {IS_PRODUCTION_BUILD} from "@/lib/environnement";
 
 const client = new ApolloClient({
     link: new HttpLink({ uri: "/api/graphql" }),
     cache: new InMemoryCache(),
     devtools: {
-        enabled: !isProduction,
+        enabled: !IS_PRODUCTION_BUILD,
     },
 });
 
