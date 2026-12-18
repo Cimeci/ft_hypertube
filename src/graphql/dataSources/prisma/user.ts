@@ -5,7 +5,7 @@ import {
     BIOGRAPHY_TOO_LONG_ERROR, INVALID_KEY_ERROR, INVALID_PROTOCOL_ERROR, INVALID_URL_ERROR,
     NAME_TOO_LONG_ERROR,
     NOT_LOGGED_IN_ERROR,
-    UNKOWN_ERROR,
+    UNKNOWN_ERROR,
     UPDATE_ERROR,
     USERNAME_ALREADY_TAKEN_ERROR
 } from "@/graphql/constant/errors";
@@ -53,7 +53,7 @@ export class PrismaUserDataSource {
         } catch (err) {
             if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002")
                 return {...USERNAME_ALREADY_TAKEN_ERROR, user: null}
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -69,7 +69,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -85,7 +85,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -109,7 +109,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
     }
 
@@ -129,7 +129,7 @@ export class PrismaUserDataSource {
 
             return {success: true, user}
         } catch {
-            return {...UNKOWN_ERROR, user: null}
+            return {...UNKNOWN_ERROR, user: null}
         }
 
     }
