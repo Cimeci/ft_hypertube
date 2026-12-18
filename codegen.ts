@@ -7,7 +7,7 @@ const scalars: Record<string, string> = {
     EmailAddress: "string",
     HexColorCode: "string",
     IP: "string",
-    URL: "URL"
+    URL: "string",
 }
 
 const config: CodegenConfig = {
