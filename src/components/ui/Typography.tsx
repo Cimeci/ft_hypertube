@@ -11,9 +11,14 @@ export type TypographyVariant =
     | "caption"
     | "body"
     | "footer"
+    | "accountHeaderName"
+    | "accountHeaderUsername"
+    | "accountCounterNumber"
+    | "accountCounterCaption"
     | "accountsItemTitle"
     | "accountsItemUsername"
     | "sidebarItemText"
+    | "counterCount"
     | "counterSmall"
     | "pageName"
 
@@ -67,6 +72,26 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
         fontSize: "0.8rem",
         fontWeight: 400,
     },
+    accountHeaderName: {
+        component: "h2",
+        fontSize: "1.7em",
+        fontWeight: 600,
+    },
+    accountHeaderUsername: {
+        component: "span",
+        fontSize: "1em",
+        fontWeight: 400,
+    },
+    accountCounterNumber: {
+        component: "span",
+        fontSize: "1.3em",
+        fontWeight: 600,
+    },
+    accountCounterCaption: {
+        component: "span",
+        fontSize: "0.8em",
+        fontWeight: 200,
+    },
     accountsItemTitle: {
         component: "p",
         fontSize: "1.2rem",
@@ -82,6 +107,11 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
         fontSize: "1.1rem",
         fontWeight: 400,
     },
+    counterCount: {
+        component: "span",
+        fontSize: "1.2rem",
+        fontWeight: 600,
+    },
     counterSmall: {
         component: "span",
         fontSize: "0.8rem",
@@ -94,7 +124,7 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
     }
 }
 
-export function Typography({ selectable = true, ...props}: TypographyProps) {
+export function Typography({ selectable = true, ref, ...props}: TypographyProps) {
     const computedStyle: TypographyStyleProps = {
         fontFamily: "var(--font-body)",
         margin: 0,
@@ -125,6 +155,7 @@ export function Typography({ selectable = true, ...props}: TypographyProps) {
         <AnimatePresence mode={"popLayout"} initial={false}>
             {props.skeleton ? (
                 <Component
+                    ref={ref}
                     key={"skeleton"}
                     style={{
                         ...style,
@@ -149,6 +180,7 @@ export function Typography({ selectable = true, ...props}: TypographyProps) {
                 </Component>
             ) : (
                 <Component
+                    ref={ref}
                     key={"text"}
                     style={{...style, ...props.style}}
                     initial={props.initial ?? {opacity: 0}}
