@@ -1,5 +1,5 @@
 import {notFound} from "next/navigation";
-import {Content} from "@/app/(app)/profile/[username]/test";
+import {Content} from "@/app/(app)/profile/[username]/content";
 
 export default async function ProfilePage({params}: { params: Promise<{username: string}>}) {
     const { username: username_encoded } = await params;

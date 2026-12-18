@@ -6,5 +6,6 @@ query GetUserProfile($username: String!) {
         name
         biography
         email
+        externalLink
     }
 }
