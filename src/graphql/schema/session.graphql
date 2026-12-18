@@ -1,0 +1,16 @@
+"Session of a logged in user"
+type Session {
+    "Id of the session"
+    id: ID!
+
+    "Expiration date of the session"
+    expiresAt: DateTime!
+    "Session for the user"
+    user: User!
+
+    ipAddress: IP
+    userAgent: String
+
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}

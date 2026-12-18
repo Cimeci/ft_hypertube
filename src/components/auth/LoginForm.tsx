@@ -1,7 +1,7 @@
 "use client";
 import {useTranslations} from "next-intl";
 import {SubmitEvent, useState} from "react";
-import {authClient} from "@/lib/auth-client";
+import {authClient} from "@/auth/client";
 import TextInput from "@/components/ui/TextInput";
 import Stack from "@/components/ui/Stack";
 import {Button} from "@/components/ui/Button";
@@ -24,7 +24,7 @@ export default function LoginForm() {
             const {error} = await authClient.signIn.email({
                 email,
                 password,
-                callbackURL: "/home"
+                callbackURL: "/explore"
             })
             if (error) setError((error.code ?? "UNEXPECTED_ERROR").toLowerCase())
             setLoading(false);

@@ -1,0 +1,10 @@
+schema:
+  - ./src/graphql/scalars.graphql
+  - ./src/graphql/schema/*.graphql
+documents: 'src/graphql/**/*.graphql'
+extensions:
+  endpoints:
+    local:
+      url: http://localhost:3000/api/graphql
+      headers:
+        Content-Type: application/json

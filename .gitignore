@@ -43,5 +43,17 @@ node_modules/
 dist/
 .env
 
+# ai
+opencode.json
+
+# prisma
+src/database/prisma/generated
+
+# graphql
+src/graphql/types.ts
+src/graphql/generated
+src/graphql/query/generated
+src/graphql/schema.ts
+
 # movies downloaded by the BitTorrent client
 /downloads/

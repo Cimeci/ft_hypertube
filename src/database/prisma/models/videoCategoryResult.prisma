@@ -1,0 +1,17 @@
+model VideoCategoryResult {
+  videoId       String
+  categoryId    String
+
+  video         Video                   @relation(name: "VideoCategoryResults", fields: [videoId], references: [id], onDelete: Cascade)
+  category      Category                @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  model         String
+  input         VideoCategoryInputType
+
+  confidence    Float
+
+  createdAt     DateTime                @default(now())
+
+  @@id([videoId, categoryId])
+  @@map("video_category_result")
+}

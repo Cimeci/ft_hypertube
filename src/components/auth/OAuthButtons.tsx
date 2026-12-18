@@ -5,7 +5,7 @@ import {useTranslations} from "next-intl";
 import {useState} from "react";
 import Image from "next/image";
 import Icon from "@/components/ui/Icon";
-import {authClient} from "@/lib/auth-client";
+import {authClient} from "@/auth/client";
 import AuthErrorTypography from "@/components/auth/AuthErrorTypography";
 
 export interface OAuthButton {
@@ -29,7 +29,7 @@ export default function OAuthButtons({ providers }: OAuthButtonsProps) {
         setError(undefined);
         const { error } = await authClient.signIn.social({
             provider: providerId,
-            callbackURL: "/home"
+            callbackURL: "/explore"
         });
         setTimeout(() => {
             if (error) setError((error.code ?? "UNEXPECTED_ERROR").toLowerCase())
