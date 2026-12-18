@@ -24,7 +24,7 @@ export function Content({ username }: { username: string }) {
             {data && data.getUserProfile !== null && (
                 <>
                     <img src={data.getUserProfile.avatarUrl ?? "/images/default-profile.png"} alt={data.getUserProfile.username} width={100} height={100} />
-                    <Typography variant="title">{data.getUserProfile.name}</Typography>
+                    <Typography variant="title">{data.getUserProfile.name ?? 'NULL'}</Typography>
                     <Typography variant="body">{data.getUserProfile.biography ?? "No bio"}</Typography>
                     <Typography>{data.getUserProfile.email ?? 'HIDDEN'}</Typography>
                     {data.getUserProfile.email !== null && (
