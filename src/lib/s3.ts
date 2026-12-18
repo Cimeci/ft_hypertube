@@ -17,6 +17,15 @@ export const BUCKETS_NAME = {
     AVATAR: "avatar",
 }
 
+export const AVATAR_MAX_SIZE = 2_000_000;
+
+export const AVATAR_SUPPORTED_CONTENT_TYPES = [
+    "image/png",
+    "image/jpeg",
+    "image/jpg",
+    "image/webp",
+];
+
 export async function headObject(bucket: string, key: string) {
     try {
         return await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
