@@ -1,4 +1,5 @@
 export const USERNAME_VALIDITY_REGEX = /^[a-z0-9][a-z0-9._]{2,63}$/
+export const AT_USERNAME_VALIDITY_REGEX = /^@[a-z0-9][a-z0-9._]{3,64}$/
 
 export function checkUsernameValidity(username: string): void {
     if (username.length < 3 || username.length > 64)
