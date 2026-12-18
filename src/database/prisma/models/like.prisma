@@ -1,0 +1,13 @@
+model Like {
+  userId      String
+  videoId     String
+
+  user        User        @relation(name: "UserLikes", fields: [userId], references: [id], onDelete: Cascade)
+  video       Video       @relation(name: "VideoLikes", fields: [videoId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+
+  @@id([videoId, userId])
+  @@index([videoId])
+  @@map("like")
+}

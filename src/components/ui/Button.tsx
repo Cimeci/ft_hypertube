@@ -10,8 +10,7 @@ import {Typography, TypographyProps} from "@/components/ui/Typography";
 import {motion} from "motion/react"
 import Stack from "@/components/ui/Stack";
 import {Property} from "csstype";
-import Link from "next/link";
-import TransitionLink from "@/components/ui/TransitionLink";
+import {MotionLink, MotionTransitionLink} from "@/components/motion";
 
 export type ButtonVariant = "primary" | "secondary" | "borderless";
 
@@ -79,7 +78,7 @@ export function Button(props: ButtonProps) {
     }
 
     const {typography: typographyProps, ...cssProperties} = variants[props.variant ?? "secondary"]
-    const Component = props.href ? motion(props.transitionHref ? TransitionLink : Link) : motion.button;
+    const Component = props.href ? (props.transitionHref ? MotionTransitionLink : MotionLink) : motion.button;
 
     return (
         <Component

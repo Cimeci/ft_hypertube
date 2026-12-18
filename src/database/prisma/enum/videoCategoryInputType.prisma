@@ -1,0 +1,4 @@
+enum VideoCategoryInputType {
+  TEXT
+  FRAME
+}

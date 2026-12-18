@@ -1,0 +1,8 @@
+enum NotificationType {
+  LIKE
+  COMMENT
+  FOLLOW
+  MENTION
+  REPLY
+  UNKNOWN
+}

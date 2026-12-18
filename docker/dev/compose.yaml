@@ -1,0 +1,13 @@
+services:
+  postgres: # PostgreSQL database, exposed for local development and debugging
+    ports:
+      - "5432:5432"
+
+  seaweed-s3: # S3-compatible storage, required for AWS CLI integration
+    ports:
+      - "8333:8333"
+
+  caddy: # Reverse proxy and HTTP entry point for the application
+    ports:
+      - "80:80"
+      - "9000:9000"

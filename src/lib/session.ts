@@ -1,8 +1,10 @@
-import "server-only";
-import { cache } from "react";
-import { headers } from "next/headers";
-import { Auth } from "@/lib/auth";
+import {Auth} from "@/auth/betterAuth";
+import {headers} from "next/headers";
 
-export const getSession = cache(async () =>
-    Auth.api.getSession({ headers: await headers() })
-);
+export type AuthSession = typeof Auth.$Infer.Session;
+
+export async function getSession(): Promise<AuthSession | null> {
+    return await Auth.api.getSession({
+        headers: await headers()
+    })
+}

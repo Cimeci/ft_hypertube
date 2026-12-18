@@ -35,7 +35,7 @@ export default function Home() {
         return () => {
             if (src) URL.revokeObjectURL(objectUrl);
         }
-    }, [src, videoUrl]);
+    }, [videoUrl]);
 
     return (
         <Stack height={"100dvh"} style={{ position: "relative", overflow: "hidden" }}>

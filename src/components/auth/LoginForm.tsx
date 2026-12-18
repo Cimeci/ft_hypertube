@@ -1,7 +1,7 @@
 "use client";
 import {useTranslations} from "next-intl";
 import {SubmitEvent, useState} from "react";
-import {authClient} from "@/lib/auth-client";
+import {authClient} from "@/auth/client";
 import TextInput from "@/components/ui/TextInput";
 import Stack from "@/components/ui/Stack";
 import {Button} from "@/components/ui/Button";
