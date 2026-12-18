@@ -4,6 +4,7 @@ import Stack from "@/components/ui/Stack";
 import {AnimatePresence, motion} from "motion/react";
 import {Typography} from "@/components/ui/Typography";
 import {ColorToCSS} from "@/components/ui/utils";
+import {formatCounter} from "@/utils/number";
 
 export interface VideoActionButtonProps {
     icon: IconNames | null;
@@ -15,12 +16,6 @@ export interface VideoActionButtonProps {
 const MotionPapicons = motion.create(Papicons);
 
 export function VideoActionButton({icon, counter, active, onClick}: VideoActionButtonProps) {
-    const formatCounter = (counter: number): string => {
-        if (counter > 1000000) return `${(Math.floor(counter / 100000) / 10).toFixed(1)}M`;
-        if (counter > 1000) return `${(Math.floor(counter / 100) / 10).toFixed(1)}K`;
-        return `${counter}`;
-    }
-
     return (
         <Stack direction={"vertical"} vAlign={"center"} gap={6} width={50}>
             <motion.button
