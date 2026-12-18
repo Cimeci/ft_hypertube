@@ -1,4 +1,5 @@
 import {isUsernameExist} from "@/database/user";
+import {checkUsernameValidity, sanitizeUsername, USERNAME_MAX_LENGTH} from "@/lib/username";
 import {GenericOAuthConfig, GenericOAuthUserInfo} from "better-auth/plugins";
 import {OAuth2Tokens, OAuthMappedUser} from "better-auth";
 import {ColorToCSS} from "@/components/ui/utils";
@@ -61,31 +62,20 @@ export abstract class BaseProvider implements Provider {
     }
 
     protected mailToUsername(email: string): string | undefined {
-        const username = email
-            .split("@")[0]
-            .split("+")[0]
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .slice(0, 64)
-            .replaceAll("-", "_")
-            .replace(/[^a-z0-9._]/g, '');
-
-        if (username.length === 0) {
-            return undefined;
-        }
-
-        return username;
+        const username = sanitizeUsername(email.split("@")[0].split("+")[0]).slice(0, USERNAME_MAX_LENGTH);
+        return username.length === 0 ? undefined : username;
     }
 
     protected async getAvailableUsername(username: string) {
+        const base = (sanitizeUsername(username) || "user").padEnd(3, "_");
         let i = 0;
-
-        while (await isUsernameExist(`${username}${i === 0 ? "" : i.toString()}`)) {
+        while (true) {
+            const suffix = i === 0 ? "" : i.toString();
+            const candidate = base.slice(0, USERNAME_MAX_LENGTH - suffix.length) + suffix;
+            checkUsernameValidity(candidate);
+            if (!await isUsernameExist(candidate)) return candidate;
             i++;
         }
-
-        return `${username}${i === 0 ? "" : i.toString()}`;
     }
 
     public mapToUser(_profile: GenericOAuthUserInfo): Promise<OAuthMappedUser> {
