@@ -5,7 +5,7 @@ import Stack from "@/components/ui/Stack";
 import {AnimatePresence, motion} from "motion/react";
 import {ColorToCSS} from "@/components/ui/utils";
 import {MENTION_REGEX} from "@/lib/username";
-import {MotionLink} from "@/components/Motion";
+import {MotionLink} from "@/components/motion";
 
 export interface ProfileDescriptionProps {
     biography: string | null;

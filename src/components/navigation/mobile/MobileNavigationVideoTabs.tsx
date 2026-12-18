@@ -3,7 +3,7 @@ import {VIDEO_TABS} from "@/components/navigation/const/VideoTabs";
 import {usePathname} from "next/navigation";
 import { motion } from "motion/react";
 import {ColorToCSS} from "@/components/ui/utils";
-import { MotionLink } from "@/components/Motion";
+import { MotionLink } from "@/components/motion";
 
 export function MobileNavigationVideoTabs() {
     const pathname = usePathname();

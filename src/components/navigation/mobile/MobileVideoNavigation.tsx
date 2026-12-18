@@ -5,7 +5,7 @@ import {MobileNavigationIconButton} from "@/components/navigation/mobile/MobileN
 import Stack from "@/components/ui/Stack";
 import {MobileNavigationVideoTabs} from "@/components/navigation/mobile/MobileNavigationVideoTabs";
 import {ColorToCSS} from "@/components/ui/utils";
-import {MotionLink} from "@/components/Motion";
+import {MotionLink} from "@/components/motion";
 
 export const MOBILE_VIDEO_NAVIGATION_SAFEAREA_TOP = 70;
 
