@@ -52,6 +52,7 @@ export function Avatar({ src, alt, interactive = true, ...props }: AvatarProps) 
                 alignItems: "center",
                 justifyContent: "center",
                 border: "none",
+                padding: 0,
             }}
             whileTap={interactive ? { scale: 0.95 } : undefined}
             transition={interactive ? { type: "spring", stiffness: 800, damping: 17 } : undefined}
