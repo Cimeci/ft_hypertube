@@ -1,19 +1,73 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {createContext, ReactNode, useContext, useEffect, useRef, useState} from "react";
 import { usePathname } from "next/navigation";
+import {useWindowSize} from "usehooks-ts";
+import {PanelId} from "@/components/navigation/panel";
 
-const NavContext = createContext(false);
+export interface NavigationContextType {
+    canGoBack: boolean;
+    expanded: boolean;
+    canExpand: boolean;
+    panelOpened: boolean;
+    panel: PanelId | undefined;
+    setExpanded: (expanded: boolean) => void;
+    toggleExpanded: () => void;
+    openPanel: (panel: PanelId) => void;
+    closePanel: () => void;
+}
 
-export function NavigationProvider({ children }: { children: React.ReactNode }) {
+const NavigationContext = createContext<NavigationContextType>({
+    canGoBack: false,
+    expanded: false,
+    canExpand: false,
+    panelOpened: false,
+    panel: undefined,
+    setExpanded: () => {},
+    toggleExpanded: () => {},
+    openPanel: () => {},
+    closePanel: () => {},
+});
+
+export function NavigationProvider({ children }: { children: ReactNode }) {
     const pathname = usePathname();
+    const { width } = useWindowSize();
+
     const firstPath = useRef<string | null>(null);
+
     const [hasInternalHistory, setHasInternalHistory] = useState(false);
+    const [expanded, setExpanded] = useState(false);
+    const [canExpand, setCanExpand] = useState(true);
+
+    const [panelOpened, setPanelOpened] = useState(false);
+    const [panelId, setPanelId] = useState<PanelId | undefined>(undefined);
+
+    const toggleExpanded = () => {
+        if (canExpand) {
+            setExpanded(!expanded);
+            setPanelOpened(false);
+        }
+    }
+
+    const openPanel = (id: PanelId) => {
+        setExpanded(false);
+        if (panelId === id && panelOpened) {
+            setPanelOpened(false);
+            return;
+        }
+        setPanelId(id);
+        setPanelOpened(true);
+    }
+
+    const closePanel = () => {
+        setPanelOpened(false);
+    }
 
     useEffect(() => {
         if (firstPath.current === null) {
             firstPath.current = pathname;
             try {
                 if (document.referrer && new URL(document.referrer).origin === location.origin)
+                    // eslint-disable-next-line react-hooks/set-state-in-effect
                     setHasInternalHistory(true);
             } catch {}
             return;
@@ -21,7 +75,33 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
         if (pathname !== firstPath.current) setHasInternalHistory(true);
     }, [pathname]);
 
-    return <NavContext.Provider value={hasInternalHistory}>{children}</NavContext.Provider>;
+    useEffect(() => {
+        if (width < 1200) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setExpanded(false);
+            setCanExpand(false);
+        } else {
+            setCanExpand(true);
+        }
+    }, [width]);
+
+    return (
+        <NavigationContext.Provider
+            value={{
+                canGoBack: hasInternalHistory,
+                expanded,
+                canExpand,
+                panelOpened,
+                closePanel,
+                panel: panelId,
+                openPanel,
+                setExpanded,
+                toggleExpanded
+            }}
+        >
+            {children}
+        </NavigationContext.Provider>
+    );
 }
 
-export const useCanGoBack = () => useContext(NavContext);
+export const useNavigation = () => useContext(NavigationContext);

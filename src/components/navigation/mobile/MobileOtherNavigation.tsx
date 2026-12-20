@@ -2,7 +2,7 @@ import { motion, useScroll } from "motion/react";
 import {MobileNavigationIconButton} from "@/components/navigation/mobile/MobileNavigationIconButton";
 import {IconNames} from "@getpapillon/papicons";
 import {ColorToCSS} from "@/components/ui/utils";
-import {useCanGoBack} from "@/components/navigation/NavigationProvider";
+import { useNavigation } from "@/components/navigation/NavigationProvider";
 import {usePathname, useRouter} from "next/navigation";
 import {Typography} from "@/components/ui/Typography";
 import {useTransform} from "framer-motion";
@@ -14,7 +14,7 @@ export const MOBILE_OTHER_NAVIGATION_SAFEAREA_TOP = 60;
 export function MobileOtherNavigation() {
     const pathname = usePathname();
     const router = useRouter();
-    const canGoBack = useCanGoBack();
+    const { canGoBack } = useNavigation();
     const { scrollY } = useScroll();
 
     const pageName = getPageName(pathname);
