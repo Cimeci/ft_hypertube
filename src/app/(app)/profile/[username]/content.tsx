@@ -22,7 +22,7 @@ export function Content({ username }: { username: string }) {
     if (error) return <Error />
     if (!loading && profile === null) return <ProfileNotFound />
     return (
-        <Stack maxWidth={1200} gap={0}>
+        <Stack maxWidth={800} gap={0}>
             <Stack gap={20} padding={20}>
                 <ProfileHeader
                     data={loading ? null : profile}
