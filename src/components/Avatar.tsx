@@ -1,6 +1,6 @@
 "use client";
 import {AnimatePresence, motion} from "motion/react";
-import {useCallback, useEffect, useState} from "react";
+import {CSSProperties, useCallback, useEffect, useState} from "react";
 import {Alert} from "@getpapillon/papicons";
 import {ColorToCSS} from "@/components/ui/utils";
 
@@ -9,9 +9,10 @@ export interface AvatarProps {
     alt: string | null;
     size?: number;
     interactive?: boolean;
+    style?: CSSProperties;
 }
 
-export function Avatar({ src, alt, interactive = true, ...props }: AvatarProps) {
+export function Avatar({ src, alt, interactive = true, style, ...props }: AvatarProps) {
     const size = props.size ?? 28;
 
     const [imageBlob, setImageBlob] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export function Avatar({ src, alt, interactive = true, ...props }: AvatarProps) 
                 justifyContent: "center",
                 border: "none",
                 padding: 0,
+                ...style
             }}
             whileTap={interactive ? { scale: 0.95 } : undefined}
             transition={interactive ? { type: "spring", stiffness: 800, damping: 17 } : undefined}
