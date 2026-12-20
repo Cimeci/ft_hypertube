@@ -14,14 +14,14 @@ export function DesktopNavigationLinks() {
     const pathname = usePathname();
 
     const activityOpened = panel === "activity" && panelOpened;
-    const userActive = pathname === `/profile/@${user?.username ?? ""}` && !activityOpened;
+    const userActive = pathname === `/profile/@${user?.username ?? ""}` && !panelOpened;
 
     return (
         <motion.div
             style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 5,
+                gap: 10,
                 padding: "0px 30px",
             }}
             animate={expanded ? "expanded" : "collapse"}
