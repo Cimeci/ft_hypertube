@@ -2,6 +2,7 @@
 import {useMediaQuery} from "usehooks-ts";
 import {ReactNode} from "react";
 import {MobileNavigation} from "@/components/navigation/mobile/MobileNavigation";
+import {DesktopNavigation} from "@/components/navigation/desktop/DesktopNavigation";
 
 export interface NavigationProps {
     children: ReactNode;
@@ -14,10 +15,5 @@ export function Navigation({ children }: NavigationProps) {
 
     if (isMobile) return <MobileNavigation>{children}</MobileNavigation>
 
-    return (
-        <>
-            <p>Desktop</p>
-            {children}
-        </>
-    );
+    return  <DesktopNavigation>{children}</DesktopNavigation>
 }
