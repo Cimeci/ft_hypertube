@@ -18,6 +18,7 @@ export function DesktopNavigationHeader() {
                 padding: "30px 30px 25px 30px",
                 gap: 15,
             }}
+            initial={false}
             animate={expanded ? "expanded" : "collapse"}
             variants={{ collapse: { padding: "30px 25px 25px 25px" } }}
             transition={DESKTOP_NAVIGATION_EXPAND_TRANSITION}
@@ -31,6 +32,7 @@ export function DesktopNavigationHeader() {
                         justifyContent: "right",
                         height: 50,
                     }}
+                    initial={false}
                     animate={expanded ? "expanded" : "collapse"}
                     variants={{
                         expanded: { width: 340 },
@@ -149,6 +151,7 @@ export function DesktopNavigationHeader() {
                         paddingRight: 13,
                         transformOrigin: "center left"
                     }}
+                    initial={false}
                     animate={expanded ? "expanded" : "collapse"}
                     variants={{
                         expanded: {

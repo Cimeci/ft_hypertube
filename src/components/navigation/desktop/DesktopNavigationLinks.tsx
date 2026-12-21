@@ -24,6 +24,7 @@ export function DesktopNavigationLinks() {
                 gap: 10,
                 padding: "0px 30px",
             }}
+            initial={false}
             animate={expanded ? "expanded" : "collapse"}
             variants={{ collapse: { padding: "0px 25px" } }}
         >

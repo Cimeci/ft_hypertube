@@ -31,6 +31,7 @@ export function DesktopNavigationLink({ icon, avatar, name, href, onClick, activ
                 overflow: "hidden",
                 textDecoration: "none",
             }}
+            initial={false}
             animate={expanded ? "expanded" : "collapse"}
             variants={{
                 expanded: {
@@ -55,6 +56,7 @@ export function DesktopNavigationLink({ icon, avatar, name, href, onClick, activ
                     gap: 8,
                     color: "#F6F7F980",
                 }}
+                initial={false}
                 animate={active ? "active" : "inactive"}
                 variants={{
                     active: { color: "#e8ff01" }
