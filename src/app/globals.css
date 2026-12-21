@@ -190,6 +190,12 @@ a, a:visited, a:hover, a:active {
   border-radius: 10px;
 }
 
+.nav-centering > * {
+    flex: 1;
+    width: 100%;
+    align-self: center;
+}
+
 @keyframes shimmer {
   0% {
     background-position: -800px 0;

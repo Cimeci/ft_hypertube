@@ -86,7 +86,6 @@ export function DesktopNavigation({ children }: { children: ReactNode }) {
                     marginLeft: 100,
                     display: "flex",
                     flexDirection: "column",
-                    alignItems: "center",
                 }}
                 animate={expanded ? "expanded" : undefined}
                 variants={{
@@ -95,6 +94,7 @@ export function DesktopNavigation({ children }: { children: ReactNode }) {
                     }
                 }}
                 transition={DESKTOP_NAVIGATION_EXPAND_TRANSITION}
+                className={"nav-centering"}
             >
                 {children}
             </motion.div>
