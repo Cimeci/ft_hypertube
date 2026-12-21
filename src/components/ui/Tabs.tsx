@@ -46,7 +46,7 @@ export default function Tabs({children}: TabsProps) {
             <Stack
                 direction={"horizontal"}
                 gap={0}
-                animatedLayout
+                animatedLayout={false}
                 background={"background"}
                 style={{ zIndex: 1 }}
             >
@@ -85,6 +85,7 @@ export default function Tabs({children}: TabsProps) {
                         {selectedTab === tab.props.id && (
                             <motion.span
                                 layoutId={"selectedIndicator"}
+                                layout={"x"}
                                 style={{
                                     position: "absolute",
                                     left: 0,
