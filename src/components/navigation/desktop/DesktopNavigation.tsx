@@ -86,6 +86,7 @@ export function DesktopNavigation({ children }: { children: ReactNode }) {
                     marginLeft: 100,
                     display: "flex",
                     flexDirection: "column",
+                    paddingTop: 10,
                 }}
                 animate={expanded ? "expanded" : undefined}
                 variants={{
