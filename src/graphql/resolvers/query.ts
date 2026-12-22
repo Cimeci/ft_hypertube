@@ -9,4 +9,11 @@ export const Query: QueryResolvers = {
     ): Promise<UserModel | null> => {
         return await dataSources.prisma.user.getUserProfile(username, session?.user.username ?? "", session?.session.id);
     },
+
+    getSearchSuggestion: async (_,
+        { search },
+        { dataSources }: GQLContext
+    ): Promise<string[]> => {
+        return await dataSources.archiveOrg.getSearchSuggestions(search);
+    }
 };
