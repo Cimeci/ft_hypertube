@@ -21,6 +21,7 @@ export type TypographyVariant =
     | "counterCount"
     | "counterSmall"
     | "pageName"
+    | "panelTitle"
 
 export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     href?: string;
@@ -121,6 +122,11 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
         component: "h1",
         fontSize: "1.05rem",
         fontWeight: 450,
+    },
+    panelTitle: {
+        component: "h3",
+        fontSize: "1.6rem",
+        fontWeight: 500,
     }
 }
 
