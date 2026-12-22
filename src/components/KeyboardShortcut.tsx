@@ -41,6 +41,7 @@ export function KeyboardShortcut({ keyboardKey, ctrl, alt, onShortcut, children,
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.repeat) return;
+            if (e.target instanceof HTMLInputElement) return;
 
             const ctrlPressed = isMac ? e.metaKey : e.ctrlKey;
             const altPressed = e.altKey;
