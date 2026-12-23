@@ -1,30 +1,18 @@
 "use client";
-import {ReactNode, useSyncExternalStore} from "react";
+import {ReactNode} from "react";
 import {MobileNavigation} from "@/components/navigation/mobile/MobileNavigation";
 import {DesktopNavigation} from "@/components/navigation/desktop/DesktopNavigation";
 import {Spinner} from "@/components/Spinner";
 import Stack from "@/components/ui/Stack";
+import {useNavigation} from "@/components/navigation/NavigationProvider";
 
 export interface NavigationProps {
     children: ReactNode;
 }
 
-const query = "(max-width: 600px)";
-
-function useIsMobile() {
-    return useSyncExternalStore(
-        (cb) => {
-            const mql = window.matchMedia(query);
-            mql.addEventListener("change", cb);
-            return () => mql.removeEventListener("change", cb);
-        },
-        () => window.matchMedia(query).matches,
-        () => null,
-    );
-}
 
 export function Navigation({ children }: NavigationProps) {
-    const isMobile = useIsMobile();
+    const { isMobile } = useNavigation();
 
     if (isMobile === null) {
         return (
@@ -43,6 +31,7 @@ export function Navigation({ children }: NavigationProps) {
         )
     }
 
-    if (isMobile) return <MobileNavigation>{children}</MobileNavigation>;
-    return <DesktopNavigation>{children}</DesktopNavigation>;
+    const NavigationContainer = isMobile ? MobileNavigation : DesktopNavigation;
+
+    return (<NavigationContainer>{children}</NavigationContainer>)
 }

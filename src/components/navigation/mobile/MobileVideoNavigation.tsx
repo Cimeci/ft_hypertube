@@ -27,6 +27,7 @@ export function MobileVideoNavigation() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                zIndex: 1000,
             }}
         >
             <MobileNavigationVideoTabs/>

@@ -1,10 +1,11 @@
 "use client";
-import {createContext, ReactNode, useContext, useEffect, useRef, useState} from "react";
+import {createContext, ReactNode, useContext, useEffect, useRef, useState, useSyncExternalStore} from "react";
 import { usePathname } from "next/navigation";
 import {useWindowSize} from "usehooks-ts";
 import {PanelId} from "@/components/navigation/panel";
 
 export interface NavigationContextType {
+    isMobile: boolean | null;
     canGoBack: boolean;
     expanded: boolean;
     canExpand: boolean;
@@ -17,6 +18,7 @@ export interface NavigationContextType {
 }
 
 const NavigationContext = createContext<NavigationContextType>({
+    isMobile: null,
     canGoBack: false,
     expanded: false,
     canExpand: false,
@@ -28,9 +30,25 @@ const NavigationContext = createContext<NavigationContextType>({
     closePanel: () => {},
 });
 
+const query = "(max-width: 600px)";
+
+function useIsMobile() {
+    return useSyncExternalStore(
+        (cb) => {
+            const mql = window.matchMedia(query);
+            mql.addEventListener("change", cb);
+            return () => mql.removeEventListener("change", cb);
+        },
+        () => window.matchMedia(query).matches,
+        () => null,
+    );
+}
+
+
 export function NavigationProvider({ children }: { children: ReactNode }) {
     const pathname = usePathname();
     const { width } = useWindowSize();
+    const isMobile = useIsMobile();
 
     const firstPath = useRef<string | null>(null);
 
@@ -88,6 +106,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     return (
         <NavigationContext.Provider
             value={{
+                isMobile,
                 canGoBack: hasInternalHistory,
                 expanded,
                 canExpand,
