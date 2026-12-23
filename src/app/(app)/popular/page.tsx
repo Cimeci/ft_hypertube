@@ -1,5 +1,7 @@
-import {Maintenance} from "@/components/Maintenance";
+import { Feed } from "@/components/feed/Feed";
 
 export default function PopularPage() {
-    return <Maintenance/>
+    return (
+        <Feed/>
+    )
 }
