@@ -22,6 +22,10 @@ export type TypographyVariant =
     | "counterSmall"
     | "pageName"
     | "panelTitle"
+    | "playlistSearchItemTitle"
+    | "playlistSearchItemUsername"
+    | "hashtagSearchItemTitle"
+    | "hashtagSearchItemDescription"
 
 export interface TypographyProps extends ComponentPropsWithRef<"p"> {
     href?: string;
@@ -127,7 +131,28 @@ const TypographyVariants: Record<TypographyVariant, TypographyStyleProps> = {
         component: "h3",
         fontSize: "1.6rem",
         fontWeight: 500,
-    }
+    },
+    playlistSearchItemTitle: {
+        component: "p",
+        fontSize: "1.2rem",
+        fontWeight: 500,
+    },
+    playlistSearchItemUsername: {
+        component: "span",
+        fontSize: "0.9rem",
+        fontWeight: 400,
+    },
+    hashtagSearchItemTitle: {
+        component: "p",
+        fontSize: "1.2rem",
+        fontWeight: 500,
+    },
+    hashtagSearchItemDescription: {
+        component: "span",
+        fontSize: "0.9rem",
+        fontWeight: 300,
+        letterSpacing: "0.02rem",
+    },
 }
 
 export function Typography({ selectable = true, ref, ...props}: TypographyProps) {
