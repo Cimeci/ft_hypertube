@@ -6,10 +6,12 @@ import Stack from "@/components/ui/Stack";
 import {MobileNavigationVideoTabs} from "@/components/navigation/mobile/MobileNavigationVideoTabs";
 import {ColorToCSS} from "@/components/ui/utils";
 import {MotionLink} from "@/components/motion";
+import {useNavigation} from "@/components/navigation/NavigationProvider";
 
 export const MOBILE_VIDEO_NAVIGATION_SAFEAREA_TOP = 70;
 
 export function MobileVideoNavigation() {
+    const { openPanel } = useNavigation();
     const { user } = useUser();
 
     return (
@@ -30,8 +32,8 @@ export function MobileVideoNavigation() {
             <MobileNavigationVideoTabs/>
             <Stack direction={"horizontal"} gap={10}>
                 <Stack direction={"horizontal"} gap={0}>
-                    <MobileNavigationIconButton icon={IconNames.Search}/>
-                    <MobileNavigationIconButton icon={IconNames.TextBubble2}/>
+                    <MobileNavigationIconButton icon={IconNames.Search} onPress={() => openPanel("search")} />
+                    <MobileNavigationIconButton icon={IconNames.TextBubble2} onPress={() => openPanel("activity")} />
                 </Stack>
                 <MotionLink
                     href={"/u/me"}
