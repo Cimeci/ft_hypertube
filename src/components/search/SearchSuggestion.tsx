@@ -3,6 +3,7 @@ import {Typography} from "@/components/ui/Typography";
 import {IconNames, Papicons} from "@getpapillon/papicons";
 import {ColorToCSS} from "@/components/ui/utils";
 import {AnimatePresence} from "motion/react";
+import {useNavigation} from "@/components/navigation/NavigationProvider";
 
 export interface SearchSuggestionProps {
     type: "recent" | "trending",
@@ -10,6 +11,8 @@ export interface SearchSuggestionProps {
 }
 
 export function SearchSuggestion({type, text}: SearchSuggestionProps) {
+    const { closePanel } = useNavigation();
+
     return (
         <AnimatePresence>
             <MotionLink
@@ -31,6 +34,7 @@ export function SearchSuggestion({type, text}: SearchSuggestionProps) {
                 whileTap={{
                     scale: 0.98,
                 }}
+                onClick={closePanel}
             >
                 {text === null ? (
                     <span
