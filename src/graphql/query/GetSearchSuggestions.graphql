@@ -1,0 +1,3 @@
+query GetSearchSuggestions($search: String!) {
+    getSearchSuggestion(search: $search)
+}

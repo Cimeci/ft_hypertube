@@ -1,5 +1,5 @@
 import {notFound} from "next/navigation";
-import {Content} from "@/app/(app)/profile/[username]/test";
+import {Content} from "@/app/(app)/profile/[username]/content";
 import {AT_USERNAME_VALIDITY_REGEX} from "@/lib/username";
 
 export default async function ProfilePage({params}: { params: Promise<{username: string}>}) {

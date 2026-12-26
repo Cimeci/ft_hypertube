@@ -4,12 +4,14 @@ import {graphqlServer} from "@/lib/graphql";
 import {PrismaDataSource} from "@/graphql/dataSources/prisma";
 import {getSession} from "@/lib/session";
 import {GQLContext} from "@/graphql/context";
+import {ArchiveOrgDataSource} from "@/graphql/dataSources/archive_org";
 
 
 const handler = startServerAndCreateNextHandler<NextRequest, GQLContext>(graphqlServer, {
     context: async () => ({
         dataSources: {
             prisma: new PrismaDataSource(),
+            archiveOrg: new ArchiveOrgDataSource(),
         },
         session: await getSession(),
     }),

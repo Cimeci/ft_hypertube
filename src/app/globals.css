@@ -1,30 +1,28 @@
 :root {
-  --color-white: #F6F7F9;
-  --color-black: #000000;
-  --color-green: #01B341;
-  --color-yellow: #FFD900;
-  --color-blue: #0175DA;
-  --color-red: #EB3301;
-  --color-purple: #753BF2;
-  --color-orange: #FF7B04;
-  --color-cyan: #01B39B;
-  --color-light-yellow: #E8FF01;
-  --color-pink: #F3387F;
-  --color-taupe: #A6887E;
+    --color-white: #F6F7F9;
+    --color-black: #000000;
+    --color-green: #01B341;
+    --color-yellow: #FFD900;
+    --color-blue: #0175DA;
+    --color-red: #EB3301;
+    --color-purple: #753BF2;
+    --color-orange: #FF7B04;
+    --color-cyan: #01B39B;
+    --color-light-yellow: #E8FF01;
+    --color-pink: #F3387F;
+    --color-taupe: #A6887E;
 
-  --surface-background: var(--color-black);
-  --surface-primary: var(--color-light-yellow);
-  --surface-selection: rgb(from var(--surface-primary) r g b / 50%);
-  --surface-gradient-background-top: linear-gradient(to top, var(--surface-background), transparent);
-  --surface-gradient-background-bottom: linear-gradient(to bottom, var(--surface-background), transparent);
-  --surface-light: rgb(from var(--color-white) r g b / 60%);
-  --surface-light-secondary: rgb(from var(--color-white) r g b / 40%);
-  --surface-light-tertiary-highlighted: rgb(from var(--color-white) r g b / 15%);
-  --surface-light-tertiary: rgb(from var(--color-white) r g b / 10%);
-  --surface-dark: rgb(from var(--color-black) r g b / 60%);
-  --surface-dark-secondary: rgb(from var(--color-black) r g b / 40%);
-  --surface-dark-tertiary: rgb(from var(--color-black) r g b / 10%);
-  --surface-large-gradient: linear-gradient(to right,
+    --surface-background: var(--color-black);
+    --surface-primary: var(--color-light-yellow);
+    --surface-selection: rgb(from var(--surface-primary) r g b / 50%);
+    --surface-light: rgb(from var(--color-white) r g b / 60%);
+    --surface-light-secondary: rgb(from var(--color-white) r g b / 40%);
+    --surface-light-tertiary-highlighted: rgb(from var(--color-white) r g b / 15%);
+    --surface-light-tertiary: rgb(from var(--color-white) r g b / 10%);
+    --surface-dark: rgb(from var(--color-black) r g b / 60%);
+    --surface-dark-secondary: rgb(from var(--color-black) r g b / 40%);
+    --surface-dark-tertiary: rgb(from var(--color-black) r g b / 10%);
+    --surface-large-gradient: linear-gradient(to right,
     var(--color-red),
     var(--color-orange),
     var(--color-yellow),
@@ -36,88 +34,179 @@
     var(--color-pink),
     var(--color-purple),
     var(--color-red)
-  );
+    );
 
-  --text-light: var(--color-white);
-  --text-light-secondary: rgb(from var(--color-white) r g b / 50%);
-  --text-light-secondary-highlighted: rgb(from var(--color-white) r g b / 70%);
-  --text-light-tertiary: rgb(from var(--color-white) r g b / 30%);
-  --text-light-tertiary-highlighted: rgb(from var(--color-white) r g b / 50%);
-  --text-dark: var(--color-black);
-  --text-dark-secondary: rgb(from var(--color-black) r g b / 50%);
-  --text-dark-secondary-highlighted: rgb(from var(--color-black) r g b / 70%);
-  --text-dark-tertiary: rgb(from var(--color-black) r g b / 30%);
-  --text-dark-tertiary-highlighted: rgb(from var(--color-black) r g b / 50%);
+    --surface-gradient-background-top: linear-gradient(
+            to top,
+            hsl(0, 0%, 0%) 0%,
+            hsla(0, 0%, 0%, 0.987) 9.5%,
+            hsla(0, 0%, 0%, 0.951) 18.4%,
+            hsla(0, 0%, 0%, 0.896) 26.7%,
+            hsla(0, 0%, 0%, 0.825) 34.6%,
+            hsla(0, 0%, 0%, 0.741) 41.9%,
+            hsla(0, 0%, 0%, 0.648) 48.9%,
+            hsla(0, 0%, 0%, 0.55) 55.5%,
+            hsla(0, 0%, 0%, 0.45) 61.7%,
+            hsla(0, 0%, 0%, 0.352) 67.7%,
+            hsla(0, 0%, 0%, 0.259) 73.4%,
+            hsla(0, 0%, 0%, 0.175) 78.9%,
+            hsla(0, 0%, 0%, 0.104) 84.3%,
+            hsla(0, 0%, 0%, 0.049) 89.6%,
+            hsla(0, 0%, 0%, 0.013) 94.8%,
+            hsla(0, 0%, 0%, 0) 100%
+    );
+    --surface-gradient-background-bottom: linear-gradient(
+            to bottom,
+            hsl(0, 0%, 0%) 0%,
+            hsla(0, 0%, 0%, 0.987) 9.5%,
+            hsla(0, 0%, 0%, 0.951) 18.4%,
+            hsla(0, 0%, 0%, 0.896) 26.7%,
+            hsla(0, 0%, 0%, 0.825) 34.6%,
+            hsla(0, 0%, 0%, 0.741) 41.9%,
+            hsla(0, 0%, 0%, 0.648) 48.9%,
+            hsla(0, 0%, 0%, 0.55) 55.5%,
+            hsla(0, 0%, 0%, 0.45) 61.7%,
+            hsla(0, 0%, 0%, 0.352) 67.7%,
+            hsla(0, 0%, 0%, 0.259) 73.4%,
+            hsla(0, 0%, 0%, 0.175) 78.9%,
+            hsla(0, 0%, 0%, 0.104) 84.3%,
+            hsla(0, 0%, 0%, 0.049) 89.6%,
+            hsla(0, 0%, 0%, 0.013) 94.8%,
+            hsla(0, 0%, 0%, 0) 100%
+    );
 
-  --border-light: rgb(from var(--color-white) r g b / 10%);
-  --border-dark: rgb(from var(--color-black) r g b / 10%);
+    --text-light: var(--color-white);
+    --text-light-secondary: rgb(from var(--color-white) r g b / 50%);
+    --text-light-secondary-highlighted: rgb(from var(--color-white) r g b / 70%);
+    --text-light-tertiary: rgb(from var(--color-white) r g b / 30%);
+    --text-light-tertiary-highlighted: rgb(from var(--color-white) r g b / 50%);
+    --text-dark: var(--color-black);
+    --text-dark-secondary: rgb(from var(--color-black) r g b / 50%);
+    --text-dark-secondary-highlighted: rgb(from var(--color-black) r g b / 70%);
+    --text-dark-tertiary: rgb(from var(--color-black) r g b / 30%);
+    --text-dark-tertiary-highlighted: rgb(from var(--color-black) r g b / 50%);
 
-  --font-body: 'Funnel Sans', sans-serif;
+    --border-light: rgb(from var(--color-white) r g b / 10%);
+    --border-dark: rgb(from var(--color-black) r g b / 10%);
 
-  --typography-title: 700 40px var( --font-body);
-  --typography-body: 500 1rem var(--font-body);
+    --font-body: 'Funnel Sans', sans-serif;
 
-  font-size: 16px;
+    --typography-title: 700 40px var(--font-body);
+    --typography-body: 500 1rem var(--font-body);
+
+    font-size: 15px;
 }
 
 @keyframes loadingBar {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 200% 0;
-  }
+    from {
+        background-position: 0 0;
+    }
+    to {
+        background-position: 200% 0;
+    }
 }
 
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-  background-color: var(--surface-selection);
+    background-color: var(--surface-selection);
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  background: var(--surface-background);
-  color: var(--text-light);
-  font: var(--typography-body);
+    margin: 0;
+    padding: 0;
+    background: var(--surface-background);
+    color: var(--text-light);
+    font: var(--typography-body);
 }
 
 a, a:visited, a:hover, a:active {
-  color: inherit;
+    color: inherit;
 }
 
 .loadingBar {
-  position: fixed;
-  top: -3px;
-  right: 0;
-  height: 5px;
-  z-index: 1000000;
-  background: var(--surface-large-gradient);
-  background-size: 400% 400%;
-  animation: loadingBar 10s linear infinite;
-  transform-origin: left;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
+    position: fixed;
+    top: -3px;
+    right: 0;
     height: 5px;
     z-index: 1000000;
     background: var(--surface-large-gradient);
     background-size: 400% 400%;
     animation: loadingBar 10s linear infinite;
-    filter: blur(10px);
-  }
+    transform-origin: left;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        height: 5px;
+        z-index: 1000000;
+        background: var(--surface-large-gradient);
+        background-size: 400% 400%;
+        animation: loadingBar 10s linear infinite;
+        filter: blur(10px);
+    }
+}
+
+.outline {
+    outline: 0 solid transparent;
+    outline-offset: 3px;
+    transition: outline 0.1s ease-in-out;
+}
+
+.outline:focus-visible {
+    outline: 2px solid var(--surface-primary);
+    transition: outline 0.1s ease-in-out;
+}
+
+@keyframes pulse {
+    0% {
+        background-color: rgb(from var(--color-white) r g b / 10%);
+    }
+    50% {
+        background-color: rgb(from var(--color-white) r g b / 15%);
+    }
+    100% {
+        background-color: rgb(from var(--color-white) r g b / 10%);
+    }
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #FFFFFF20 25%, #FFFFFF40 50%, #FFFFFF20 75%);
+    background-size: 800px 80%;
+    animation: shimmer 5s linear infinite;
+}
+
+.skeleton-text::before {
+    content: '';
+    position: absolute;
+    inset: 15% 0;
+    background: linear-gradient(90deg, #FFFFFF20 25%, #FFFFFF40 50%, #FFFFFF20 75%);
+    background-size: 800px 80%;
+    animation: shimmer 5s linear infinite;
+    border-radius: 10px;
+}
+
+.nav-centering > * {
+    flex: 1;
+    width: 100%;
+    align-self: center;
 }
 
 @keyframes shimmer {
-  0% {
-    background-position: -800px 0;
-  }
-  100% {
-    background-position: 800px 0;
-  }
+    0% {
+        background-position: -800px 0;
+    }
+    100% {
+        background-position: 800px 0;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
